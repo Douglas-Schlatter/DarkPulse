@@ -4,17 +4,26 @@ using CodeMonkey.Utils;
 public class FieldOfView : MonoBehaviour
 {
 
+    public Mesh mesh;
+
     private void Awake()
     {
 
     }
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         //Cria base mash
-        Mesh mesh = new Mesh();
+        mesh = new Mesh();
 
         GetComponent<MeshFilter>().mesh = mesh;
+
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
 
 
         //later maybe add this to player data
@@ -43,7 +52,31 @@ public class FieldOfView : MonoBehaviour
         int triangleIndex = 0;
         for (int i = 0; i <= rayCount; i++)
         {
-            Vector3 vertex = origin + UtilsClass.GetVectorFromAngle(angle) * viewDistance;
+            //STOPED ATT  11 MIN NOT WORKING AT CODE MONKEY VIDEO
+            Vector3 vertex;
+            Vector3 angleToVec = UtilsClass.GetVectorFromAngle(angle);
+
+            RaycastHit2D rcHit = Physics2D.Raycast(origin, angleToVec, viewDistance);
+            //rcHit.
+            //Debug.Log(rcHit);
+            if (rcHit.collider == null)
+            {
+                //no hit
+                vertex = origin + angleToVec * viewDistance; // set to view distance
+            }
+            else
+            {
+
+                //hit obj!
+
+                vertex = rcHit.point;
+                //Debug.Log("Num " + vertexIndex + ": " + vertex);
+            }
+
+
+
+            //Vector3 vertex = origin + UtilsClass.GetVectorFromAngle(angle) * viewDistance;
+
             vertices[vertexIndex] = vertex;
 
             if (i > 0)
@@ -63,11 +96,5 @@ public class FieldOfView : MonoBehaviour
         mesh.vertices = vertices;
         mesh.uv = uv;
         mesh.triangles = triangles;
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
     }
 }
