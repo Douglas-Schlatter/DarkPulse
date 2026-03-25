@@ -1,11 +1,17 @@
 using UnityEngine;
 using CodeMonkey.Utils;
+using UnityEngine.Rendering;
 
 public class FieldOfView : MonoBehaviour
 {
-
+    //Mask Related
+    [SerializeField] protected LayerMask layerMask;
     public Mesh mesh;
-
+    //Aim related
+    [SerializeField] protected Vector3 origin = Vector3.zero;
+    [SerializeField] protected float startingAngle = 0;
+    [SerializeField] protected float fov = 90f;
+    [SerializeField] protected float viewDistance = 5f;
     private void Awake()
     {
 
@@ -16,28 +22,29 @@ public class FieldOfView : MonoBehaviour
     {
         //Cria base mash
         mesh = new Mesh();
+        //later maybe add this to player data
+        fov = 90f;
+        viewDistance = 5f;
 
         GetComponent<MeshFilter>().mesh = mesh;
+
 
     }
 
     // Update is called once per frame
-    void Update()
+    void LateUpdate()
     {
 
 
-        //later maybe add this to player data
-        float fov = 90f;
 
-        Vector3 origin = Vector3.zero;
+
+        //origin = Vector3.zero;
 
         int rayCount = 50;
 
-        float angle = 0f; // current angle
+        float angle = startingAngle; // current angle
 
         float angleIncrease = fov / rayCount;
-
-        float viewDistance = 5f;
 
 
 
@@ -52,11 +59,11 @@ public class FieldOfView : MonoBehaviour
         int triangleIndex = 0;
         for (int i = 0; i <= rayCount; i++)
         {
-            //STOPED ATT  11 MIN NOT WORKING AT CODE MONKEY VIDEO
+          
             Vector3 vertex;
             Vector3 angleToVec = UtilsClass.GetVectorFromAngle(angle);
 
-            RaycastHit2D rcHit = Physics2D.Raycast(origin, angleToVec, viewDistance);
+            RaycastHit2D rcHit = Physics2D.Raycast(origin, angleToVec, viewDistance,layerMask);
             //rcHit.
             //Debug.Log(rcHit);
             if (rcHit.collider == null)
@@ -97,4 +104,26 @@ public class FieldOfView : MonoBehaviour
         mesh.uv = uv;
         mesh.triangles = triangles;
     }
+
+
+    public void SetOrigin(Vector3 targetOrigin)
+    {
+        this.origin = targetOrigin;
+    }
+
+    public void SetAimDirection(Vector2 aimDirection)
+    {
+        startingAngle = UtilsClass.GetAngleFromVector2Float(aimDirection) + fov/2f; //had to change because i am calculating the up vector
+    }
+
+    public void SetFov(float targetFov)
+    {
+        fov = targetFov;
+    }
+
+    public void SetViewDistance(float targetDist)
+    {
+        viewDistance = targetDist;
+    }
+
 }

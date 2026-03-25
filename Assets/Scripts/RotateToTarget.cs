@@ -8,6 +8,7 @@ public class RotateToTarget : MonoBehaviour
     Vector2 direction;
     Vector3 mousePosition;
     [SerializeField] protected Transform targetTransform; // --> preenchido pelo editor
+    [SerializeField] protected FieldOfView viewScript;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -15,7 +16,7 @@ public class RotateToTarget : MonoBehaviour
     }
 
     // Update is called once per frame
-    void FixedUpdate()
+    void Update()
     {
         LookAtCursor();
     }
@@ -32,5 +33,7 @@ public class RotateToTarget : MonoBehaviour
 
         direction = new Vector2(mousePosition.x - targetTransform.position.x, mousePosition.y - targetTransform.position.y);
         targetTransform.up = direction;
+        viewScript.SetAimDirection(direction);
+        viewScript.SetOrigin(transform.position);
     }
 }

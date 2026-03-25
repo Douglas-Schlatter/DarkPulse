@@ -13,6 +13,12 @@ public class PlayerController : MonoBehaviour
     protected Vector2 lastVel = new Vector2(0.0f, 0.0f);
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
+
+    //Fov related
+    [SerializeField] private FieldOfView fovScript; 
+    //ou pegar a pos do mouse
+
+
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
