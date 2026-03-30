@@ -20,6 +20,7 @@ public class FieldOfView : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        
         //Cria base mash
         mesh = new Mesh();
         //later maybe add this to player data
@@ -51,6 +52,7 @@ public class FieldOfView : MonoBehaviour
         Vector3[] vertices = new Vector3[rayCount + 2];
         Vector2[] uv = new Vector2[vertices.Length];
         int[] triangles = new int[rayCount * 3];
+    
 
 
         vertices[0] = origin;
@@ -103,6 +105,7 @@ public class FieldOfView : MonoBehaviour
         mesh.vertices = vertices;
         mesh.uv = uv;
         mesh.triangles = triangles;
+        mesh.bounds = new Bounds(origin, Vector3.one * 1000f);
     }
 
 

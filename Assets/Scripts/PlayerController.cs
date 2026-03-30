@@ -31,11 +31,12 @@ public class PlayerController : MonoBehaviour
     void Update()
     {
         inputVector = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical")).normalized;
-        
+        Move();
+
     }
     void FixedUpdate()
     {
-        Move();
+        
 
     }
 
