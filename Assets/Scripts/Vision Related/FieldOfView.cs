@@ -105,7 +105,7 @@ public class FieldOfView : MonoBehaviour
         mesh.vertices = vertices;
         mesh.uv = uv;
         mesh.triangles = triangles;
-        mesh.bounds = new Bounds(origin, Vector3.one * 1000f);
+        mesh.bounds = new Bounds(origin, Vector3.one * 1000f); // depending on th size of th project, this number may need to be expand3ed (if the fov is dissapearing after some distance form the middle of the project)
     }
 
 

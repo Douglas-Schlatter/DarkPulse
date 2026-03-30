@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4ab96081f8fa20940a258e182bcbe705, type: 3}
   m_Name: PlayerData
   m_EditorClassIdentifier: Assembly-CSharp::PlayerData
-  speed: 150
+  speed: 100
   minSpeed: 5
-  maxSpeed: 25
+  maxSpeed: 15
