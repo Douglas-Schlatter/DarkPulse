@@ -1,4 +1,5 @@
-﻿using System.Diagnostics;
+﻿using System.Data;
+using System.Diagnostics;
 using UnityEngine;
 using Debug = UnityEngine.Debug;
 
@@ -22,9 +23,10 @@ public class PlayerController : MonoBehaviour
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+        pData.SetFov(fovScript);
         //rb.angularDamping = 0.0f;
         //rb.gravityScale = 0.0f;
-        
+
     }   
 
     // Update is called once per frame

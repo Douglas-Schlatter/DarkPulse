@@ -1,6 +1,7 @@
 using UnityEngine;
 using CodeMonkey.Utils;
 using UnityEngine.Rendering;
+using Unity.VisualScripting;
 
 public class FieldOfView : MonoBehaviour
 {
@@ -12,6 +13,7 @@ public class FieldOfView : MonoBehaviour
     [SerializeField] protected float startingAngle = 0;
     [SerializeField] protected float fov = 90f;
     [SerializeField] protected float viewDistance = 5f;
+
     private void Awake()
     {
 
@@ -127,6 +129,13 @@ public class FieldOfView : MonoBehaviour
     public void SetViewDistance(float targetDist)
     {
         viewDistance = targetDist;
+    }
+
+    public void PDataSets(float targetStartingAngle,float targetFov, float targetViewDistance)
+    {
+        this.fov = targetFov;
+        this.viewDistance = targetViewDistance;
+        this.startingAngle = targetStartingAngle;
     }
 
 }

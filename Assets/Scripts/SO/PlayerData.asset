@@ -15,3 +15,9 @@ MonoBehaviour:
   speed: 100
   minSpeed: 5
   maxSpeed: 15
+  baseStartingAngle: 0
+  baseFov: 90
+  baseViewDistance: 5
+  aimAngle: 0
+  aimFov: 45
+  aimViewDistance: 10
