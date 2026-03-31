@@ -1,13 +1,17 @@
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class BulletController : MonoBehaviour
 {
     [Header("Bullet Settings")]
-    protected int damage = 1;
-    protected float velocity = 20f;
+    [SerializeField] protected int damage = 1;
+    [SerializeField] protected float velocity = 20f;
+    [SerializeField] protected int pierce = 1;
 
 
     protected Rigidbody2D rb;
+
+
 
     void Start()
     {
@@ -24,17 +28,36 @@ public class BulletController : MonoBehaviour
 
 
 
-    private void OnCollisionEnter2D(Collision2D collision)
+    private void OnTriggerEnter2D(Collider2D collision)
     {
         
         Debug.Log(collision.gameObject.gameObject);
 
-        if (collision.gameObject.CompareTag("Enemy") || collision.gameObject.CompareTag("Obstacle"))
+        if (collision.gameObject.CompareTag("Enemy"))
         {
             // Aqui você pode acessar collision.gameObject para aplicar dano se necessário
             // Exemplo: collision.gameObject.GetComponent<Enemy>().TakeDamage(damage);
-            
-            Destroy(gameObject); // Destroi a bala ao colidir
+            --pierce;
+            if (pierce <= 0)
+            {
+                Destroy(this.gameObject);
+            }
         }
+
+        if (collision.gameObject.CompareTag("Obstacle"))
+        {
+
+            
+            Destroy(this.gameObject); // Destroi a bala ao colidir
+        }
+    }
+
+    public void GetStats(int targetDamage, float targetVel,int targetPierce)
+    {
+        this.damage = targetDamage;
+        this.velocity = targetVel;
+        this.pierce = targetPierce;
+
+
     }
 }

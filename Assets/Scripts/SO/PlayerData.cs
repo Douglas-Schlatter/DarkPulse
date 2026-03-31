@@ -45,5 +45,9 @@ public class PlayerData : ScriptableObject
         }
     }
 
+    public void StartBullet(BulletController bulletController)
+    {
+        bulletController.GetStats(bulletDamage,bulletSpeed,bulletPierce);
+    }
 
 }

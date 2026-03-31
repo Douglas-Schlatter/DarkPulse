@@ -6,6 +6,7 @@ public class ShooterController : MonoBehaviour
 
     [SerializeField] protected FieldOfView fovScript; // TODO mudar para um get component in scene // -> não da terão multiplos bots na scene
     [SerializeField] protected PlayerData pData;
+    [SerializeField] protected GameObject firePoint;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
 
 
@@ -17,6 +18,7 @@ public class ShooterController : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        //Botão direito
         if (Input.GetMouseButtonDown(1))
         {
             /*
@@ -40,5 +42,27 @@ public class ShooterController : MonoBehaviour
             pData.UpdateAimDownSights(fovScript, aiming);
 
         }
+
+
+        //Botão esquerdo
+        if (Input.GetMouseButtonDown(0))
+        {
+            Shoot();
+        }
     }
+
+    protected void Shoot()
+    {
+        GameObject targetBullet = Instantiate(pData.bulletObj, firePoint.transform.position, firePoint.transform.rotation);
+        //BulletController bulletScript = TryGetComponent<BulletController>();
+
+        if (targetBullet.TryGetComponent<BulletController>(out BulletController bulletScript))
+        {
+            //Initialize bullet variables too with a script too
+            //bulletScript.GetStats(pData);
+            pData.StartBullet(bulletScript);
+        }
+        //Initialize bullet variables too with a script too
+    }
+
 }

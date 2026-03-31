@@ -21,3 +21,8 @@ MonoBehaviour:
   aimAngle: 0
   aimFov: 45
   aimViewDistance: 10
+  bulletSpeed: 20
+  bulletDamage: 1
+  bulletPierce: 1
+  bulletQuantity: 1
+  bulletObj: {fileID: 4312175780227128160, guid: 418fdda4542a8d94c87c89566971220d, type: 3}
