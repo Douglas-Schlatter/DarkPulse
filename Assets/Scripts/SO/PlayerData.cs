@@ -16,7 +16,13 @@ public class PlayerData : ScriptableObject
     [SerializeField] public float aimFov = 45f;
     [SerializeField] public float aimViewDistance = 10f;
 
-
+    //For now i will do basic Upgrade logic (direct stats), not item base logic for upgrades
+    [Header("Bullet Related")]
+    [SerializeField] public float bulletSpeed = 20f;
+    [SerializeField] public int bulletDamage = 1;
+    [SerializeField] public int bulletPierce = 1;
+    [SerializeField] public int bulletQuantity = 1;
+    [SerializeField] public GameObject bulletObj; // --> preencher no editor
     //FOV Related
     public void SetFov(FieldOfView targetFOVScript)
     {
