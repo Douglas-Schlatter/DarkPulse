@@ -11,6 +11,7 @@ public class GameManager : MonoBehaviour
     protected void Awake()
     {
         instancePlayer.GetComponent<PlayerController>().OnPlayerDeath += LostGame;
+        instancePlayer.GetComponent<PlayerController>().OnDeliverRelic += WinGame;
     }
 
     void Start()
@@ -30,7 +31,12 @@ public class GameManager : MonoBehaviour
     }
 
     protected void LostGame()
-    { 
-        
+    {
+        Debug.Log("Perdeu Jogo");
+    }
+
+    protected void WinGame()
+    {
+        Debug.Log("Ganhou Jogo");
     }
 }

@@ -30,7 +30,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] protected GameObject CarryRelic;
 
     //Events
-    public event Action OnPlayerDeath,OnTakeRelic;
+    public event Action OnPlayerDeath,OnTakeRelic, OnDeliverRelic;
 
     void Awake()
     {
@@ -160,7 +160,7 @@ public class PlayerController : MonoBehaviour
 
     protected void TakeRelic()
     {
-        CarryRelic.SetActive(true);
+        //CarryRelic.SetActive(true);
         hasRelic = true;
     }
 
@@ -198,6 +198,14 @@ public class PlayerController : MonoBehaviour
         if (collision.gameObject.CompareTag("Relic"))
         {
             OnTakeRelic?.Invoke();
+        }
+        if (collision.gameObject.CompareTag("Portal"))
+        {
+            if (hasRelic == true)
+            {
+                OnDeliverRelic?.Invoke();
+            }
+
         }
     }
 }

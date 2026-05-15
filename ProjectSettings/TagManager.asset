@@ -9,6 +9,7 @@ TagManager:
   - Obstacle
   - ActiveSpawnArea
   - Relic
+  - Portal
   layers:
   - Default
   - TransparentFX
