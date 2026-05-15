@@ -589,6 +589,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   instancePlayer: {fileID: 742017477}
+  currentRelics: 0
+  finalScore: 0
 --- !u!4 &250724602
 Transform:
   m_ObjectHideFlags: 0
@@ -638,6 +640,7 @@ MonoBehaviour:
   - {fileID: 398834990}
   currentDifficulty: 0
   targetDifficulty: 5
+  currentScore: 0
   baseEnemyObj: {fileID: 2968152444548859011, guid: 85919c1084616b44983fbdd50f9ed326, type: 3}
   timeBetweenWaves: 3
 --- !u!4 &343945176
@@ -1408,8 +1411,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   pData: {fileID: 11400000, guid: c497f170e9b65e641b262326933ca17c, type: 2}
+  currentLife: 0
+  damageCooldown: 0
   rb: {fileID: 742017480}
   fovScript: {fileID: 1466180615}
+  hasRelic: 0
 --- !u!114 &742017485
 MonoBehaviour:
   m_ObjectHideFlags: 0

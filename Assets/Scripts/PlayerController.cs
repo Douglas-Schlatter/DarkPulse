@@ -1,11 +1,17 @@
 ﻿using System.Data;
+using System;
 using System.Diagnostics;
 using UnityEngine;
 using Debug = UnityEngine.Debug;
 
 public class PlayerController : MonoBehaviour
-{
+{   //Stats related
     [SerializeField] PlayerData pData;
+    [SerializeField] protected int currentLife;
+    [SerializeField] private float damageCooldown;
+    //Take Damage Related
+    private bool canTakeDamage = true;
+    private float damageTimer = 0f;
 
     //private Vector2 MovementSpeed = new Vector2(pData.velocity, pData.velocity); // 2D Movement speed to have independant axis speed
     [SerializeField] new Rigidbody2D rb; // Local rigidbody variable to hold a reference to the attached Rigidbody2D component
@@ -16,28 +22,38 @@ public class PlayerController : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
 
     //Fov related
-    [SerializeField] private FieldOfView fovScript; 
+    [SerializeField] private FieldOfView fovScript;
     //ou pegar a pos do mouse
 
+    //Relic Related
+    public bool hasRelic = false;
+    protected GameObject CarryRelic;
+
+    //Events
+    public event Action OnPlayerDeath,OnTakeRelic;
 
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         pData.SetFov(fovScript);
         //rb.angularDamping = 0.0f;
-        //rb.gravityScale = 0.0f;
+        //rb.gravityScale = 0.0f;]
+        currentLife = pData.life;
+        damageCooldown = pData.damageCooldown;
 
-    }   
+    }
 
     // Update is called once per frame
     void Update()
     {
         inputVector = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical")).normalized;
-        
+
+        HandleDamageCooldown();
     }
     void LateUpdate()
     {
         Move();
+
 
     }
 
@@ -47,7 +63,7 @@ public class PlayerController : MonoBehaviour
 
 
         StopOnMinVel();
-  
+
         rb.AddForce(inputVector * pData.speed);
 
         LimitVel();
@@ -87,12 +103,12 @@ public class PlayerController : MonoBehaviour
         if (Mathf.Abs(lastVel.x) > pData.maxSpeed)
         {
             //Debug.Log("Entrou if x");
-            
-            Vector2 newVel = new Vector2((lastVel.x / Mathf.Abs(lastVel.x))* pData.maxSpeed, rb.linearVelocity.y);
+
+            Vector2 newVel = new Vector2((lastVel.x / Mathf.Abs(lastVel.x)) * pData.maxSpeed, rb.linearVelocity.y);
             rb.linearVelocity = newVel;
 
         }
-        
+
         //Debug.Log(Mathf.Abs(lastVel.x));
 
 
@@ -107,7 +123,7 @@ public class PlayerController : MonoBehaviour
 
     protected void StopInDirectionChange()
     {
-        if (lastInput.x > 0 && rb.linearVelocity.x < 0) 
+        if (lastInput.x > 0 && rb.linearVelocity.x < 0)
         {
             rb.linearVelocity = new Vector2(0, rb.linearVelocity.y);
         }
@@ -116,13 +132,65 @@ public class PlayerController : MonoBehaviour
             rb.linearVelocity = new Vector2(0, rb.linearVelocity.y);
         }
 
-        if (lastInput.y > 0 && rb.linearVelocity.y < 0) 
+        if (lastInput.y > 0 && rb.linearVelocity.y < 0)
         {
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, 0);
         }
         else if (lastInput.y < 0 && rb.linearVelocity.y > 0)
         {
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, 0);
+        }
+    }
+
+    protected void HandleDamageCooldown()
+    {
+        if (!canTakeDamage)
+        {
+            damageTimer += Time.deltaTime;
+
+            if (damageTimer >= damageCooldown)
+            {
+                canTakeDamage = true;
+                damageTimer = 0f;
+            }
+        }
+    }
+
+    protected void TakeRelic()
+    {
+        CarryRelic.SetActive(true);
+        hasRelic = true;
+    }
+
+
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (collision.gameObject.CompareTag("Enemy"))
+        {
+            if (!canTakeDamage)
+                return;
+
+            --currentLife;
+
+            canTakeDamage = false;
+            damageTimer = 0f;
+
+            Debug.Log("Player took damage");
+
+            if (currentLife <= 0)
+            {
+                OnPlayerDeath?.Invoke();
+                OnPlayerDeath = null;
+
+                //Destroy(this.gameObject);
+            }
+        }
+
+
+        //Se for uma relic (não sei se )
+        if (collision.gameObject.CompareTag("Relic"))
+        {
+            OnTakeRelic?.Invoke();
         }
     }
 }

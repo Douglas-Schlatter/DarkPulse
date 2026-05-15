@@ -5,6 +5,7 @@ public class PlayerData : ScriptableObject
 {
     [Header("Other Related")]
     public int life = 3;
+    public float damageCooldown = 1;
     [Header("Movement Related")]
     public float speed = 100f;
     public float minSpeed = 5f;

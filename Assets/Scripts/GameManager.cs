@@ -6,9 +6,11 @@ public class GameManager : MonoBehaviour
     [SerializeField]protected GameObject instancePlayer; // depois tem que fazer a mesma estrutura de
                                                          // de get com o player que vai ser um bot -> get by name in scene  _> pbot1 pbot2 ..
 
+    [SerializeField] protected int currentRelics = 0;
+    [SerializeField] protected int finalScore;
     protected void Awake()
     {
-        
+        instancePlayer.GetComponent<PlayerController>().OnPlayerDeath += LostGame;
     }
 
     void Start()
@@ -25,5 +27,10 @@ public class GameManager : MonoBehaviour
     public Transform GetPlayerTransform()
     {
         return instancePlayer.transform;
+    }
+
+    protected void LostGame()
+    { 
+        
     }
 }
