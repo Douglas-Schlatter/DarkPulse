@@ -3,6 +3,8 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "PlayerData", menuName = "Scriptable Objects/PlayerData")]
 public class PlayerData : ScriptableObject
 {
+    [Header("Other Related")]
+    public int life = 3;
     [Header("Movement Related")]
     public float speed = 100f;
     public float minSpeed = 5f;
@@ -23,6 +25,8 @@ public class PlayerData : ScriptableObject
     [SerializeField] public int bulletPierce = 1;
     [SerializeField] public int bulletQuantity = 1;
     [SerializeField] public GameObject bulletObj; // --> preencher no editor
+
+    
     //FOV Related
     public void SetFov(FieldOfView targetFOVScript)
     {

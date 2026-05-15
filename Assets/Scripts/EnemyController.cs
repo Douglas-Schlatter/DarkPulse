@@ -1,12 +1,22 @@
 using UnityEngine;
+using System;
 using UnityEngine.AI;
+using TMPro.EditorUtilities;
 
 public class EnemyController : MonoBehaviour
 {
-    //
-    [SerializeField]protected Transform target;
-
+    //Stats related
+    [SerializeField] protected BaseEnemyData enemyData;
+    [SerializeField] protected int currentLife;
+    //Mov related
+    [SerializeField] protected Transform target;
     protected NavMeshAgent agent;
+
+    public event Action OnDeath;
+
+    protected void Awake()
+    {
+    }
     protected void Start()
     {
         agent = GetComponent<NavMeshAgent>();
@@ -15,7 +25,8 @@ public class EnemyController : MonoBehaviour
     }
     protected void OnEnable()
     {
-
+        currentLife = enemyData.life;
+        agent.speed = enemyData.speed;
     }
 
     void Update()
@@ -25,5 +36,23 @@ public class EnemyController : MonoBehaviour
     public void SetTarget(Transform currentTarget)
     {
         target = currentTarget;
+    }
+
+    private void OnTriggerEnter2D(Collider2D collision)
+    {
+
+        Debug.Log(collision.gameObject.gameObject);
+
+        if (collision.gameObject.CompareTag("PlayerBullet"))
+        {
+            --currentLife;
+            if (currentLife <= 0)
+            {
+                OnDeath?.Invoke();
+                OnDeath = null;
+                Destroy(this.gameObject);
+            }
+        }
+
     }
 }

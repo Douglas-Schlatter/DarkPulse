@@ -19,7 +19,7 @@ public class SpawnPoint : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        Debug.Log(collision.gameObject.tag);
+        //Debug.Log(collision.gameObject.tag);
         if (collision.gameObject.CompareTag("ActiveSpawnArea"))
         {
             if (currentState != spawnPointStates.Charging)
@@ -42,7 +42,7 @@ public class SpawnPoint : MonoBehaviour
 
     private void OnTriggerExit2D(Collider2D collision)
     {
-        if (collision.gameObject.CompareTag("PlayerArea"))
+        if (collision.gameObject.CompareTag("ActiveSpawnArea"))
         {
             if (currentState != spawnPointStates.Charging)
             {

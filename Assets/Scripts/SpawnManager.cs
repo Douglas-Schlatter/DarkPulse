@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System;
 using UnityEngine;
+using System.Collections;
 
 public class SpawnManager : MonoBehaviour
 {
@@ -13,11 +14,17 @@ public class SpawnManager : MonoBehaviour
     [SerializeField] protected List<GameObject> spawnLocations;
     List<EnemyController> enemiesAlive; // se usar eventos teoricamente ainda não precisa disso
     [SerializeField] protected int currentDifficulty = 0;
-   
+    [SerializeField] protected int targetDifficulty = 5;
+    [SerializeField] protected int currentScore = 0;
 
     [SerializeField]protected GameObject baseEnemyObj; //o ideal seria ele ter uma lista de enemySo cada um deles contendo prefab e dificuldade
                                                        // assim ele sabe o que esta espwanando e te o que precisa para spawna-lo não o inverso
 
+
+    //wave related
+    [SerializeField] private float timeBetweenWaves = 60f; // 2 minutos
+
+    private float spawnTimer;
     //Event related
     public event Action OnEnemyDeath;
 
@@ -37,34 +44,68 @@ public class SpawnManager : MonoBehaviour
 
     void Start()
     {
-        
+        SpawnWave();
+        StartCoroutine(spawnWithDelay());
     }
-
-
     void Update()
     {
-        SpawnWave();
+        spawnTimer += Time.deltaTime;
+
+        if (spawnTimer >= timeBetweenWaves)
+        {
+           
+            SpawnWave();
+        }
+    }
+
+    void FixedUpdate()
+    {
+        //SpawnWave();
     }
     protected void SpawnWave()
     {
+        spawnTimer = 0f;
+        
         foreach (GameObject loc in spawnLocations)
         {
-            if (loc.GetComponent<SpawnPoint>().currentState == SpawnPoint.spawnPointStates.On)
+            if (currentDifficulty < targetDifficulty)
             {
-                SpawnEnemy(loc.transform, baseEnemyObj);
+                if (loc.GetComponent<SpawnPoint>().currentState == SpawnPoint.spawnPointStates.On)
+                {
+                    //put location on cooldown
+                    loc.GetComponent<SpawnPoint>().EnterCooldown();
+                    SpawnEnemy(loc.transform, baseEnemyObj);
+                }
             }
-
+            else
+            {
+                return;
+            }
         }
     }
     protected void SpawnEnemy(Transform location,GameObject enemyObj)
     {
+        
         GameObject targetEnemy = Instantiate(enemyObj, location.position, Quaternion.identity);
         EnemyController enemyCont = targetEnemy.GetComponent<EnemyController>();
         enemyCont.SetTarget(gm.GetPlayerTransform());
+        enemyCont.OnDeath += enemyDeath;
         ++currentDifficulty; 
     }
     protected void enemyDeath()
     {
-        --currentDifficulty; 
+        --currentDifficulty;
+        ++currentScore;
+
+    }
+    private IEnumerator spawnWithDelay()
+    {
+        //um macete pq n tava spawnando assim que começa o jogo
+        yield return new WaitForSeconds(1);
+        SpawnWave();
+    }
+    public int getScore()
+    {
+        return currentScore;
     }
 }

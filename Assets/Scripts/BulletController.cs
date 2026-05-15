@@ -31,7 +31,7 @@ public class BulletController : MonoBehaviour
     private void OnTriggerEnter2D(Collider2D collision)
     {
         
-        Debug.Log(collision.gameObject.gameObject);
+        //Debug.Log(collision.gameObject.gameObject);
 
         if (collision.gameObject.CompareTag("Enemy"))
         {

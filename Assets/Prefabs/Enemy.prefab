@@ -142,6 +142,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 874eaf75d51dd5f4d9f30314f27ae1c8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyController
+  enemyData: {fileID: 11400000, guid: d7ed78400603b99488e5f38268b4e914, type: 2}
+  currentLife: 0
+  target: {fileID: 0}
 --- !u!195 &1005170427014167810
 NavMeshAgent:
   m_ObjectHideFlags: 0
