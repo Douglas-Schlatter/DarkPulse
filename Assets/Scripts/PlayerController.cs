@@ -27,7 +27,7 @@ public class PlayerController : MonoBehaviour
 
     //Relic Related
     public bool hasRelic = false;
-    protected GameObject CarryRelic;
+    [SerializeField] protected GameObject CarryRelic;
 
     //Events
     public event Action OnPlayerDeath,OnTakeRelic;
@@ -40,6 +40,8 @@ public class PlayerController : MonoBehaviour
         //rb.gravityScale = 0.0f;]
         currentLife = pData.life;
         damageCooldown = pData.damageCooldown;
+
+        OnTakeRelic += TakeRelic;
 
     }
 
@@ -175,7 +177,7 @@ public class PlayerController : MonoBehaviour
             canTakeDamage = false;
             damageTimer = 0f;
 
-            Debug.Log("Player took damage");
+            //Debug.Log("Player took damage");
 
             if (currentLife <= 0)
             {
@@ -187,6 +189,11 @@ public class PlayerController : MonoBehaviour
         }
 
 
+
+    }
+
+    private void OnTriggerEnter2D(Collider2D collision)
+    {
         //Se for uma relic (não sei se )
         if (collision.gameObject.CompareTag("Relic"))
         {
