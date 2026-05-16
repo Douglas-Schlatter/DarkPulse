@@ -50,9 +50,14 @@ public class RandomRoom : MonoBehaviour
         }
 
         roomsPlus.Add(temp);
-        Destroy(temp);
+       
+
+        // Cria um prefab temporário na memória
+        //GameObject variant = Instantiate(temp);
+        //temp.transform.position = new Vector3(100000, 100000, 1000);
+        //temp.SetActive(false);
         /*
-                 temp.SetActive(false);
+                 
 
         // Cria um prefab temporário na memória
         GameObject variant = Instantiate(temp);
