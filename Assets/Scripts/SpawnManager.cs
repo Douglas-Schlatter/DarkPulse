@@ -8,7 +8,7 @@ public class SpawnManager : MonoBehaviour
     //adm related
     protected GameManager gm;
     [SerializeField] protected string gmName = "GameManager"; // Depois quando criarmos varias instancias de 
-                                             // de jogo teremos gm1 gm2 gm3 .. dai temos que pegar diferentes
+                                                              // de jogo teremos gm1 gm2 gm3 .. dai temos que pegar diferentes
 
     //Spawn Related
     [SerializeField] protected List<GameObject> spawnLocations;
@@ -17,8 +17,8 @@ public class SpawnManager : MonoBehaviour
     [SerializeField] protected int targetDifficulty = 5;
     [SerializeField] protected int currentScore = 0;
 
-    [SerializeField]protected GameObject baseEnemyObj; //o ideal seria ele ter uma lista de enemySo cada um deles contendo prefab e dificuldade
-                                                       // assim ele sabe o que esta espwanando e te o que precisa para spawna-lo não o inverso
+    [SerializeField] protected GameObject baseEnemyObj; //o ideal seria ele ter uma lista de enemySo cada um deles contendo prefab e dificuldade
+                                                        // assim ele sabe o que esta espwanando e te o que precisa para spawna-lo não o inverso
 
 
     //wave related
@@ -53,7 +53,7 @@ public class SpawnManager : MonoBehaviour
 
         if (spawnTimer >= timeBetweenWaves)
         {
-           
+
             SpawnWave();
         }
     }
@@ -65,7 +65,7 @@ public class SpawnManager : MonoBehaviour
     protected void SpawnWave()
     {
         spawnTimer = 0f;
-        
+
         foreach (GameObject loc in spawnLocations)
         {
             if (currentDifficulty < targetDifficulty)
@@ -83,14 +83,14 @@ public class SpawnManager : MonoBehaviour
             }
         }
     }
-    protected void SpawnEnemy(Transform location,GameObject enemyObj)
+    protected void SpawnEnemy(Transform location, GameObject enemyObj)
     {
-        
+
         GameObject targetEnemy = Instantiate(enemyObj, location.position, Quaternion.identity);
         EnemyController enemyCont = targetEnemy.GetComponent<EnemyController>();
         enemyCont.SetTarget(gm.GetPlayerTransform());
         enemyCont.OnDeath += enemyDeath;
-        ++currentDifficulty; 
+        ++currentDifficulty;
     }
     protected void enemyDeath()
     {
@@ -107,5 +107,9 @@ public class SpawnManager : MonoBehaviour
     public int getScore()
     {
         return currentScore;
+    }
+    public void AddSpawnPoint(GameObject targetSP)
+    {
+        spawnLocations.Add(targetSP);
     }
 }

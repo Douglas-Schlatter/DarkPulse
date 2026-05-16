@@ -1,11 +1,21 @@
 using UnityEngine;
 using System.Collections;
+using System.Xml.Linq;
 public class SpawnPoint : MonoBehaviour
 {
+    public SpawnManager spawnManager;
+    public string smName = "SpawnManager";
     public spawnPointStates currentState = spawnPointStates.On;
     [SerializeField] protected float cooldownTime = 3f;
     protected Coroutine cooldownCoroutine;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Awake()
+    {
+        spawnManager = GameObject.Find(smName).GetComponent<SpawnManager>();
+        spawnManager.AddSpawnPoint(this.gameObject);
+    }
+
+
     void Start()
     {
         
