@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System;
 using UnityEngine;
 using System.Collections;
+using NavMeshPlus.Components;
 
 public class SpawnManager : MonoBehaviour
 {
@@ -9,7 +10,7 @@ public class SpawnManager : MonoBehaviour
     protected GameManager gm;
     [SerializeField] protected string gmName = "GameManager"; // Depois quando criarmos varias instancias de 
                                                               // de jogo teremos gm1 gm2 gm3 .. dai temos que pegar diferentes
-
+    [SerializeField] protected NavMeshSurface targetSurface;
     //Spawn Related
     [SerializeField] protected List<GameObject> spawnLocations;
     List<EnemyController> enemiesAlive; // se usar eventos teoricamente ainda não precisa disso
@@ -102,6 +103,7 @@ public class SpawnManager : MonoBehaviour
     {
         //um macete pq n tava spawnando assim que começa o jogo
         yield return new WaitForSeconds(1);
+        targetSurface.BuildNavMesh();
         SpawnWave();
     }
     public int getScore()
