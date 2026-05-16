@@ -10302,15 +10302,16 @@ MonoBehaviour:
   instancePlayer: {fileID: 742017477}
   currentRelics: 0
   finalScore: 0
+  startPlayerData: {fileID: 11400000, guid: 94c06fd3e88854841b88739eb7c3b4f4, type: 2}
   possiblePositions:
   - {fileID: 285064428}
   - {fileID: 1737233938}
   - {fileID: 1337215703}
   - {fileID: 2097516552}
-  - {fileID: 1774442671}
-  - {fileID: 2008806774}
   relicPrefab: {fileID: 8715004300088902975, guid: f8f033d5ca4d97a48b1d5f722a4796f8, type: 3}
   targetRelic: {fileID: 0}
+  homePortal: {fileID: 1442832783}
+  playerRelicHolder: {fileID: 422284466}
   playerFollowRelic: {fileID: 209036786}
 --- !u!4 &250724602
 Transform:
@@ -10329,8 +10330,6 @@ Transform:
   - {fileID: 1737233939}
   - {fileID: 1337215704}
   - {fileID: 2097516553}
-  - {fileID: 1774442672}
-  - {fileID: 2008806775}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &252206180
@@ -17882,6 +17881,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 976d22d2bebf0774bb64fd0216b264f4, type: 3}
+--- !u!1 &422284466 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1242554760810150499, guid: 7791aad5da8487943bd7a0fa47fd80ad, type: 3}
+  m_PrefabInstance: {fileID: 2320030556902740637}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &422412588 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5023117999505300896, guid: 976d22d2bebf0774bb64fd0216b264f4, type: 3}
@@ -64896,7 +64900,7 @@ Transform:
   m_GameObject: {fileID: 1442832783}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 1.4199998, y: -4.34258, z: 0}
+  m_LocalPosition: {x: -5.01, y: 0.89, z: 0}
   m_LocalScale: {x: 2.2993, y: 2.2993, z: 2.2993}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -80167,37 +80171,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 976d22d2bebf0774bb64fd0216b264f4, type: 3}
---- !u!1 &1774442671
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1774442672}
-  m_Layer: 0
-  m_Name: Relic Pos (4)
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1774442672
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1774442671}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 255.9, y: -98.2, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 250724602}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1774782803
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -86457,24 +86430,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 976d22d2bebf0774bb64fd0216b264f4, type: 3}
---- !u!1 &1930342929 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 8715004300088902975, guid: f8f033d5ca4d97a48b1d5f722a4796f8, type: 3}
-  m_PrefabInstance: {fileID: 2001223549488875772}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1930342935
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1930342929}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8a3492f88d01e3145b70e0232f2d9491, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::FollowTarget
-  target: {fileID: 2320030556902740638}
 --- !u!1001 &1930543418
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -89604,37 +89559,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8113160285231173418, guid: 81e341bb413c4ab4d9d9fd4f57f51b54, type: 3}
   m_PrefabInstance: {fileID: 660397624}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &2008806774
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2008806775}
-  m_Layer: 0
-  m_Name: Relic Pos (5)
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &2008806775
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2008806774}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.2, y: -98.2, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 250724602}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &2010354878 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5023117999505300896, guid: 976d22d2bebf0774bb64fd0216b264f4, type: 3}
@@ -95986,6 +95910,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6459659922468751657, guid: f8f033d5ca4d97a48b1d5f722a4796f8, type: 3}
+      propertyPath: target
+      value: 
+      objectReference: {fileID: 2320030556902740638}
     - target: {fileID: 8715004300088902975, guid: f8f033d5ca4d97a48b1d5f722a4796f8, type: 3}
       propertyPath: m_Name
       value: Relic
@@ -95993,10 +95921,7 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 8715004300088902975, guid: f8f033d5ca4d97a48b1d5f722a4796f8, type: 3}
-      insertIndex: 2
-      addedObject: {fileID: 1930342935}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f8f033d5ca4d97a48b1d5f722a4796f8, type: 3}
 --- !u!1001 &2320030556902740637
 PrefabInstance:

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
-
+using UnityEngine.SceneManagement;
 public class GameManager : MonoBehaviour
 {
 
@@ -10,16 +10,21 @@ public class GameManager : MonoBehaviour
     [SerializeField] protected int currentRelics = 0;
     [SerializeField] protected int finalScore;
 
+    [SerializeField] PlayerData startPlayerData;
 
     //Relic related
 
     public List<GameObject> possiblePositions;
     public GameObject relicPrefab;
     public GameObject targetRelic;
+    public GameObject homePortal;
+    public GameObject playerRelicHolder; //mdar como isso esta sendo feito dps
     public SimpleRotateToTarget playerFollowRelic;
+
     protected void Awake()
     {
         instancePlayer.GetComponent<PlayerController>().OnPlayerDeath += LostGame;
+        instancePlayer.GetComponent<PlayerController>().OnTakeRelic += ChangePointer;
         instancePlayer.GetComponent<PlayerController>().OnDeliverRelic += WinGame;
     }
 
@@ -43,11 +48,14 @@ public class GameManager : MonoBehaviour
     protected void LostGame()
     {
         Debug.Log("Perdeu Jogo");
+        ResetPlayerData();
+        SceneManager.LoadScene(0);
     }
 
     protected void WinGame()
     {
         Debug.Log("Ganhou Jogo");
+        SceneManager.LoadScene(3);
     }
 
     public void SpawnRandomRelic()
@@ -63,5 +71,38 @@ public class GameManager : MonoBehaviour
 
         targetRelic = Instantiate(relicPrefab, chosenPosition.transform.position,chosenPosition.transform.rotation);
         playerFollowRelic.target = targetRelic.transform;
+        targetRelic.GetComponent<FollowTarget>().target = playerRelicHolder.transform;
+    }
+    public void ChangePointer()
+    {
+        playerFollowRelic.target = homePortal.transform;
+    }
+
+    public void ResetPlayerData()
+    {
+        var playerController = instancePlayer.GetComponent<PlayerController>();
+        if (playerController == null)
+        {
+            Debug.LogWarning("PlayerController não encontrado no instancePlayer.");
+            return;
+        }
+
+        playerController.pData.life = startPlayerData.life;
+        playerController.pData.damageCooldown = startPlayerData.damageCooldown;
+        playerController.pData.rData = startPlayerData.rData;
+        playerController.pData.speed = startPlayerData.speed;
+        playerController.pData.minSpeed = startPlayerData.minSpeed;
+        playerController.pData.maxSpeed = startPlayerData.maxSpeed;
+        playerController.pData.baseStartingAngle = startPlayerData.baseStartingAngle;
+        playerController.pData.baseFov = startPlayerData.baseFov;
+        playerController.pData.baseViewDistance = startPlayerData.baseViewDistance;
+        playerController.pData.aimAngle = startPlayerData.aimAngle;
+        playerController.pData.aimFov = startPlayerData.aimFov;
+        playerController.pData.aimViewDistance = startPlayerData.aimViewDistance;
+        playerController.pData.bulletSpeed = startPlayerData.bulletSpeed;
+        playerController.pData.bulletDamage = startPlayerData.bulletDamage;
+        playerController.pData.bulletPierce = startPlayerData.bulletPierce;
+        playerController.pData.bulletQuantity = startPlayerData.bulletQuantity;
+        playerController.pData.bulletObj = startPlayerData.bulletObj;
     }
 }

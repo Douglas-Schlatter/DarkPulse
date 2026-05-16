@@ -6,10 +6,11 @@ public class PlayerData : ScriptableObject
     [Header("Other Related")]
     public int life = 3;
     public float damageCooldown = 1;
+    [SerializeField] public RunSO rData;
     [Header("Movement Related")]
     public float speed = 100f;
     public float minSpeed = 5f;
-    public float maxSpeed = 25f;
+    public float maxSpeed = 8f;
     [Header("FOV Related")]
     [SerializeField] public float baseStartingAngle = 0;
     [SerializeField] public float baseFov = 90f;
@@ -53,6 +54,26 @@ public class PlayerData : ScriptableObject
     public void StartBullet(BulletController bulletController)
     {
         bulletController.GetStats(bulletDamage,bulletSpeed,bulletPierce);
+    }
+
+    public void AddSpeed()
+    {
+        maxSpeed += 1f;
+    }
+
+    public void AddHealth()
+    {
+        life += 1;
+    }
+
+    public void AddBulletPierce()
+    {
+        bulletPierce += 1;
+    }
+
+    public void AddAimViewDistance()
+    {
+        aimViewDistance += 1f;
     }
 
 }

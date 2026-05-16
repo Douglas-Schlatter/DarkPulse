@@ -6,7 +6,8 @@ using Debug = UnityEngine.Debug;
 
 public class PlayerController : MonoBehaviour
 {   //Stats related
-    [SerializeField] PlayerData pData;
+    [SerializeField]public PlayerData pData;
+    [SerializeField] RunSO rData;
     [SerializeField] protected int currentLife;
     [SerializeField] private float damageCooldown;
     //Take Damage Related
@@ -163,7 +164,7 @@ public class PlayerController : MonoBehaviour
     {
         //CarryRelic.SetActive(true);
         hasRelic = true;
-        relicPointer.SetActive(false);
+        //relicPointer.SetActive(false);
     }
 
 

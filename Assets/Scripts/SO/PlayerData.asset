@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4ab96081f8fa20940a258e182bcbe705, type: 3}
   m_Name: PlayerData
   m_EditorClassIdentifier: Assembly-CSharp::PlayerData
+  life: 3
+  damageCooldown: 1
+  rData: {fileID: 0}
   speed: 70
   minSpeed: 5
-  maxSpeed: 10
+  maxSpeed: 8
   baseStartingAngle: 0
   baseFov: 90
   baseViewDistance: 5

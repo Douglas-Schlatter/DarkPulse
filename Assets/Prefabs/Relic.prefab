@@ -186,6 +186,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1696901787837536394}
   - component: {fileID: 945683241358173572}
+  - component: {fileID: 6459659922468751657}
   - component: {fileID: 3753481658773363182}
   - component: {fileID: 9088595388460874399}
   - component: {fileID: 4048891941119216901}
@@ -224,6 +225,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b4b115dbb0552c545ae03567fd9f9414, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Relic
+--- !u!114 &6459659922468751657
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8715004300088902975}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a3492f88d01e3145b70e0232f2d9491, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FollowTarget
+  target: {fileID: 0}
 --- !u!212 &3753481658773363182
 SpriteRenderer:
   m_ObjectHideFlags: 0
