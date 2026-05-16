@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class GameManager : MonoBehaviour
@@ -8,6 +9,14 @@ public class GameManager : MonoBehaviour
 
     [SerializeField] protected int currentRelics = 0;
     [SerializeField] protected int finalScore;
+
+
+    //Relic related
+
+    public List<GameObject> possiblePositions;
+    public GameObject relicPrefab;
+    public GameObject targetRelic;
+    public SimpleRotateToTarget playerFollowRelic;
     protected void Awake()
     {
         instancePlayer.GetComponent<PlayerController>().OnPlayerDeath += LostGame;
@@ -16,7 +25,8 @@ public class GameManager : MonoBehaviour
 
     void Start()
     {
-        
+        SpawnRandomRelic();
+
     }
 
     // Update is called once per frame
@@ -38,5 +48,20 @@ public class GameManager : MonoBehaviour
     protected void WinGame()
     {
         Debug.Log("Ganhou Jogo");
+    }
+
+    public void SpawnRandomRelic()
+    {
+        if (possiblePositions == null || possiblePositions.Count == 0 || relicPrefab == null)
+        {
+            Debug.LogWarning("Preencha a lista de posições e o prefab da relíquia no Inspector.");
+            return;
+        }
+
+        int index = Random.Range(0, possiblePositions.Count);
+        GameObject chosenPosition = possiblePositions[index];
+
+        targetRelic = Instantiate(relicPrefab, chosenPosition.transform.position,chosenPosition.transform.rotation);
+        playerFollowRelic.target = targetRelic.transform;
     }
 }

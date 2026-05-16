@@ -28,6 +28,7 @@ public class PlayerController : MonoBehaviour
     //Relic Related
     public bool hasRelic = false;
     [SerializeField] protected GameObject CarryRelic;
+    [SerializeField] protected GameObject relicPointer;
 
     //Events
     public event Action OnPlayerDeath,OnTakeRelic, OnDeliverRelic;
@@ -162,6 +163,7 @@ public class PlayerController : MonoBehaviour
     {
         //CarryRelic.SetActive(true);
         hasRelic = true;
+        relicPointer.SetActive(false);
     }
 
 
