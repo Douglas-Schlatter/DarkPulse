@@ -430,24 +430,8 @@ MonoBehaviour:
   - {fileID: 7111147693793775533, guid: 6c4bd771b62702c449c046caaeeb0fe8, type: 3}
   - {fileID: 740021048237240197, guid: 11aa9661c63a73743b043a1285c1e70e, type: 3}
   - {fileID: 7486369150031665240, guid: 39d6fbe405b153143a37f9302654bc09, type: 3}
-  savePath: Assets/Scripts/Map Related
+  savePath: Assets/Prefabs/TileMap/Rooms
   roomsPlus:
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
@@ -956,7 +940,7 @@ Transform:
   m_GameObject: {fileID: 219633938}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.48, y: -1.42, z: -10}
+  m_LocalPosition: {x: 0.3, y: 0.7, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2022,7 +2006,7 @@ Transform:
   m_GameObject: {fileID: 519420028}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.48, y: -1.42, z: -10}
+  m_LocalPosition: {x: 0.3, y: 0.7, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -5808,11 +5792,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8834128119985487052, guid: 7791aad5da8487943bd7a0fa47fd80ad, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 1.48
+      value: 0.3
       objectReference: {fileID: 0}
     - target: {fileID: 8834128119985487052, guid: 7791aad5da8487943bd7a0fa47fd80ad, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -1.42
+      value: 0.7
       objectReference: {fileID: 0}
     - target: {fileID: 8834128119985487052, guid: 7791aad5da8487943bd7a0fa47fd80ad, type: 3}
       propertyPath: m_LocalPosition.z

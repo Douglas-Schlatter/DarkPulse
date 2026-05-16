@@ -10,22 +10,24 @@ public class EnemyController : MonoBehaviour
     [SerializeField] protected int currentLife;
     //Mov related
     [SerializeField] protected Transform target;
-    protected NavMeshAgent agent;
+    [SerializeField] protected NavMeshAgent agent;
 
     public event Action OnDeath;
 
     protected void Awake()
     {
+        agent = GetComponent<NavMeshAgent>();
     }
     protected void Start()
     {
-        agent = GetComponent<NavMeshAgent>();
+        
         agent.updateRotation = false;
         agent.updateUpAxis = false;
     }
     protected void OnEnable()
     {
         currentLife = enemyData.life;
+        if (agent == null) agent = GetComponent<NavMeshAgent>();
         agent.speed = enemyData.speed;
     }
 
