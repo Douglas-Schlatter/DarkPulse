@@ -104,7 +104,8 @@ public class SpawnManager : MonoBehaviour
         //um macete pq n tava spawnando assim que começa o jogo
         yield return new WaitForSeconds(1);
         targetSurface.BuildNavMesh();
-        SpawnWave();
+        //yield return new WaitForSeconds(4);
+        //SpawnWave();
     }
     public int getScore()
     {

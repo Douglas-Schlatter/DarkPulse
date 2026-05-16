@@ -15139,10 +15139,10 @@ MonoBehaviour:
   targetSurface: {fileID: 1489988560}
   spawnLocations: []
   currentDifficulty: 0
-  targetDifficulty: 5
+  targetDifficulty: 20
   currentScore: 0
   baseEnemyObj: {fileID: 2968152444548859011, guid: 85919c1084616b44983fbdd50f9ed326, type: 3}
-  timeBetweenWaves: 3
+  timeBetweenWaves: 15
 --- !u!4 &343945176
 Transform:
   m_ObjectHideFlags: 0
@@ -95917,6 +95917,10 @@ PrefabInstance:
     - target: {fileID: 8715004300088902975, guid: f8f033d5ca4d97a48b1d5f722a4796f8, type: 3}
       propertyPath: m_Name
       value: Relic
+      objectReference: {fileID: 0}
+    - target: {fileID: 8715004300088902975, guid: f8f033d5ca4d97a48b1d5f722a4796f8, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
