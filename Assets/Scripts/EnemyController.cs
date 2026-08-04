@@ -27,6 +27,7 @@ public class EnemyController : MonoBehaviour
     protected void OnEnable()
     {
         currentLife = enemyData.life;
+
         if (agent == null) agent = GetComponent<NavMeshAgent>();
         agent.speed = enemyData.speed;
     }

@@ -33,7 +33,7 @@ public class RandomRoom : MonoBehaviour
         GameObject chosenRoom = roomsPlus[index];
 
         // Instancia no centro do objeto que contém este script
-        Instantiate(chosenRoom, transform.position, chosenRoom.transform.rotation);
+        Instantiate(chosenRoom, transform.position, chosenRoom.transform.rotation,this.transform);
     }
 
     // Cria uma variante da sala com rotação e espelhamento

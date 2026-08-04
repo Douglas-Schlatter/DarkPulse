@@ -34,7 +34,7 @@ public class PlayerController : MonoBehaviour
     //Events
     public event Action OnPlayerDeath,OnTakeRelic, OnDeliverRelic;
 
-    void Awake()
+    protected virtual void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         pData.SetFov(fovScript);
@@ -48,13 +48,13 @@ public class PlayerController : MonoBehaviour
     }
 
     // Update is called once per frame
-    void Update()
+    protected virtual void Update()
     {
         inputVector = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical")).normalized;
 
         HandleDamageCooldown();
     }
-    void LateUpdate()
+    protected virtual void LateUpdate()
     {
         Move();
 

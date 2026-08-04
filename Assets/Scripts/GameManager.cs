@@ -1,10 +1,11 @@
 using System.Collections.Generic;
+using System.Xml.Linq;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 public class GameManager : MonoBehaviour
 {
 
-    [SerializeField]protected GameObject instancePlayer; // depois tem que fazer a mesma estrutura de
+    [SerializeField]protected PlayerController instancePlayer; // depois tem que fazer a mesma estrutura de
                                                          // de get com o player que vai ser um bot -> get by name in scene  _> pbot1 pbot2 ..
 
     [SerializeField] protected int currentRelics = 0;
@@ -13,7 +14,7 @@ public class GameManager : MonoBehaviour
     [SerializeField] PlayerData startPlayerData;
 
     //Relic related
-
+    protected MapGenerator mapGenerator;
     public List<GameObject> possiblePositions;
     public GameObject relicPrefab;
     public GameObject targetRelic;
@@ -23,15 +24,22 @@ public class GameManager : MonoBehaviour
 
     protected void Awake()
     {
-        instancePlayer.GetComponent<PlayerController>().OnPlayerDeath += LostGame;
-        instancePlayer.GetComponent<PlayerController>().OnTakeRelic += ChangePointer;
-        instancePlayer.GetComponent<PlayerController>().OnDeliverRelic += WinGame;
+        instancePlayer.OnPlayerDeath += LostGame;
+        instancePlayer.OnTakeRelic += ChangePointer;
+        instancePlayer.OnDeliverRelic += WinGame;
     }
 
     void Start()
     {
-        SpawnRandomRelic();
+        mapGenerator = GameObject.Find("MapGenerator").GetComponent<MapGenerator>();
+        targetRelic = mapGenerator.GetCurrentRelic();
+        //SpawnRandomRelic();
+        SetRelic();
 
+        if (instancePlayer is BotController botInstance)
+        {
+            botInstance.SetRuntimeVars(targetRelic, homePortal);
+        }
     }
 
     // Update is called once per frame
@@ -69,10 +77,16 @@ public class GameManager : MonoBehaviour
         int index = Random.Range(0, possiblePositions.Count);
         GameObject chosenPosition = possiblePositions[index];
 
-        targetRelic = Instantiate(relicPrefab, chosenPosition.transform.position,chosenPosition.transform.rotation);
+        targetRelic = Instantiate(relicPrefab, chosenPosition.transform.position, chosenPosition.transform.rotation);
+        SetRelic();
+    }
+
+    private void SetRelic()
+    {
         playerFollowRelic.target = targetRelic.transform;
         targetRelic.GetComponent<FollowTarget>().target = playerRelicHolder.transform;
     }
+
     public void ChangePointer()
     {
         playerFollowRelic.target = homePortal.transform;
