@@ -160,7 +160,7 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    protected void TakeRelic()
+    protected virtual void TakeRelic()
     {
         //CarryRelic.SetActive(true);
         hasRelic = true;

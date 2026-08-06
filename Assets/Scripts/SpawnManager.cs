@@ -41,12 +41,14 @@ public class SpawnManager : MonoBehaviour
             throw;
         }
         OnEnemyDeath += enemyDeath;
+       
     }
 
     void Start()
     {
+        targetSurface.BuildNavMesh();
         SpawnWave();
-        StartCoroutine(spawnWithDelay());
+        //StartCoroutine(spawnWithDelay());
     }
     void Update()
     {

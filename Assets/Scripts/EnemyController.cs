@@ -34,11 +34,12 @@ public class EnemyController : MonoBehaviour
 
     void Update()
     {
-        agent.SetDestination(target.position);
+        
     }
     public void SetTarget(Transform currentTarget)
     {
         target = currentTarget;
+        agent.SetDestination(target.position);
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
