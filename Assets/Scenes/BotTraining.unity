@@ -5393,7 +5393,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a679c9f03a588994e827aaaab54bdc83, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BotController
-  pData: {fileID: 11400000, guid: c497f170e9b65e641b262326933ca17c, type: 2}
+  pData: {fileID: 11400000, guid: 8b39fc07cf1d4aa4b8094fabb0b7f881, type: 2}
   rData: {fileID: 0}
   currentLife: 0
   damageCooldown: 0
@@ -5411,6 +5411,7 @@ MonoBehaviour:
   currentBotState: 2
   stateInitated: 0
   enemyCounter: {fileID: 547004542}
+  botShooter: {fileID: 0}
 --- !u!195 &8829720896990235046
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -5448,6 +5449,10 @@ MonoBehaviour:
   fovScript: {fileID: 1466180615}
   pData: {fileID: 11400000, guid: c497f170e9b65e641b262326933ca17c, type: 2}
   firePoint: {fileID: 1439562753811735636}
+  isInFightMode: 0
+  botData: {fileID: 0}
+  currentShootRate: 3
+  nextShotTime: 0
 --- !u!1 &8982907979363846958
 GameObject:
   m_ObjectHideFlags: 0

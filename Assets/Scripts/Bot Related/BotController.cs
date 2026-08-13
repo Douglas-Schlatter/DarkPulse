@@ -25,6 +25,7 @@ public class BotController : PlayerController
 
     //Fight Related
     [SerializeField] protected CloseEnemyCounter enemyCounter; // --> preenchido no editor
+    [SerializeField] protected BotShooterController botShooter; // --> preenchido no editor
     protected override void Awake()
     {
         base.Awake();
@@ -33,6 +34,8 @@ public class BotController : PlayerController
     }
     protected void Start()
     {
+        botShooter = GetComponent<BotShooterController>();
+        botShooter.botData = (BotData)this.pData;
         agent = GetComponent<NavMeshAgent>();
         agent.updateRotation = false;
         agent.updateUpAxis = false;
@@ -77,11 +80,13 @@ public class BotController : PlayerController
         {
             UpdateTarget();
             stateInitated = true;
+            
         }
         //for now i am going to just change state when more or equal then 5 enemies close
         if (enemyCounter.GetCloseEnemyCount() >= 5)
         {
             stateInitated = false;
+            
             currentBotState = BotState.Fight;
         }
         
@@ -95,6 +100,7 @@ public class BotController : PlayerController
             //UpdateTarget();
             var closestEnemy = enemyCounter.GetClosestEnemy();
             rotator.SetTargetToLookAt(closestEnemy.gameObject.transform);
+            botShooter.SetIsInFightMode(true);
         }
         //Check wich bot of the current bots around me are the closest
 
@@ -103,6 +109,7 @@ public class BotController : PlayerController
         if (enemyCounter.GetCloseEnemyCount() < 5)
         {
             stateInitated = false;
+            botShooter.SetIsInFightMode(false);
             currentBotState = BotState.Search;
         }
     }

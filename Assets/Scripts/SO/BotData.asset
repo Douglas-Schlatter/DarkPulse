@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: baf27ef28c361da418462d99f2e806e5, type: 3}
+  m_Name: BotData
+  m_EditorClassIdentifier: Assembly-CSharp::BotData
+  life: 3
+  damageCooldown: 1
+  rData: {fileID: 0}
+  speed: 70
+  minSpeed: 5
+  maxSpeed: 8
+  baseStartingAngle: 0
+  baseFov: 90
+  baseViewDistance: 5
+  aimAngle: 0
+  aimFov: 45
+  aimViewDistance: 10
+  bulletSpeed: 20
+  bulletDamage: 1
+  bulletPierce: 1
+  bulletQuantity: 1
+  bulletObj: {fileID: 4312175780227128160, guid: 418fdda4542a8d94c87c89566971220d, type: 3}
+  shootRate: 3
