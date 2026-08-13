@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5778571059725838224}
   - component: {fileID: 1344035778459502944}
-  - component: {fileID: 4093184576224999937}
+  - component: {fileID: 4164944422685908018}
   - component: {fileID: 6680942664530185867}
   - component: {fileID: 1005170427014167810}
   m_Layer: 7
@@ -30,7 +30,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 1.4, y: -4.16, z: 0}
-  m_LocalScale: {x: 0.66412, y: 0.66412, z: 0.66412}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -82,7 +82,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_Sprite: {fileID: -9095717837082945937, guid: 207ee8102dd4143d288186ef0be518ee, type: 3}
+  m_Sprite: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}
   m_Color: {r: 0.9056604, g: 0.252047, b: 0.252047, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -93,8 +93,8 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
---- !u!70 &4093184576224999937
-CapsuleCollider2D:
+--- !u!58 &4164944422685908018
+CircleCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -128,8 +128,7 @@ CapsuleCollider2D:
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
-  m_Size: {x: 0.99999994, y: 1.9999999}
-  m_Direction: 0
+  m_Radius: 0.5
 --- !u!114 &6680942664530185867
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -145,6 +144,7 @@ MonoBehaviour:
   enemyData: {fileID: 11400000, guid: d7ed78400603b99488e5f38268b4e914, type: 2}
   currentLife: 0
   target: {fileID: 0}
+  agent: {fileID: 0}
 --- !u!195 &1005170427014167810
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -156,7 +156,7 @@ NavMeshAgent:
   m_AgentTypeID: 0
   m_Radius: 0.49999997
   m_Speed: 3.5
-  m_Acceleration: 8
+  m_Acceleration: 70
   avoidancePriority: 50
   m_AngularSpeed: 120
   m_StoppingDistance: 0

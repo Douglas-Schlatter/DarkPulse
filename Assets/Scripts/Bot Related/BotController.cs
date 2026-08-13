@@ -1,3 +1,7 @@
+using System;
+using System.Collections.Generic;
+using Unity.VisualScripting;
+using UnityEditor.Search;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -10,6 +14,17 @@ public class BotController : PlayerController
     //Mov related
     [SerializeField] protected Transform targetMoveLocation;
     [SerializeField] protected NavMeshAgent agent;
+
+    //Shooter Related
+    [SerializeField] protected RotateToTarget rotator;
+
+    //State Related 
+    [SerializeField] protected BotState lastBotState = BotState.Not_Started;
+    [SerializeField] protected BotState currentBotState = BotState.Search;
+    [SerializeField] protected bool stateInitated = false;
+
+    //Fight Related
+    [SerializeField] protected CloseEnemyCounter enemyCounter; // --> preenchido no editor
     protected override void Awake()
     {
         base.Awake();
@@ -31,15 +46,74 @@ public class BotController : PlayerController
         if (agent == null) agent = GetComponent<NavMeshAgent>();
         //agent.speed = enemyData.speed; 
         agent.speed = pData.maxSpeed;
+        agent.acceleration = pData.speed;
     }
 
     override protected void Update()
     {
         HandleDamageCooldown();
+        switch (currentBotState)
+        {
+            case BotState.Fight:
+                FightState();
+                break;
+            case BotState.Flight:
+                FlightState();
+                break;
+            case BotState.Search:
+                SearchState();
+                break;
+            default:
+                break;
+        }
 
+
+    }
+
+    protected void SearchState()
+    {
+        //if we need to make initialization
+        if (!stateInitated && lastBotState != BotState.Search)
+        {
+            UpdateTarget();
+            stateInitated = true;
+        }
+        //for now i am going to just change state when more or equal then 5 enemies close
+        if (enemyCounter.GetCloseEnemyCount() >= 5)
+        {
+            stateInitated = false;
+            currentBotState = BotState.Fight;
+        }
         
 
     }
+    protected void FightState()
+    {
+        //if we need to make initialization
+        if (!stateInitated && lastBotState != BotState.Fight)
+        {
+            //UpdateTarget();
+            var closestEnemy = enemyCounter.GetClosestEnemy();
+            rotator.SetTargetToLookAt(closestEnemy.gameObject.transform);
+        }
+        //Check wich bot of the current bots around me are the closest
+
+
+        //for now i am going to just change state when less then 5 enemies close
+        if (enemyCounter.GetCloseEnemyCount() < 5)
+        {
+            stateInitated = false;
+            currentBotState = BotState.Search;
+        }
+    }
+
+
+    protected void FlightState()
+    {
+        throw new NotImplementedException();
+    }
+
+
 
     override protected void LateUpdate()
     {
@@ -48,7 +122,7 @@ public class BotController : PlayerController
 
     public void SetRuntimeVars(GameObject targetRelic,GameObject targetPortal)
     {
-        this.targetPortal = targetPortal;
+        this.targetPortal = targetPortal; 
         this.targetRelic = targetRelic;
         UpdateTarget();
     }
@@ -56,7 +130,9 @@ public class BotController : PlayerController
     public void SetTarget(Transform currentTarget)
     {
         targetMoveLocation = currentTarget;
+        rotator.SetTargetToLookAt(targetMoveLocation);
         agent.SetDestination(targetMoveLocation.position);
+
     }
 
     protected void UpdateTarget()
@@ -64,11 +140,13 @@ public class BotController : PlayerController
         if (!hasRelic)
         {
             targetMoveLocation = targetRelic.transform;
+            
         }
         else
         {
             targetMoveLocation = targetPortal.transform;
         }
+        rotator.SetTargetToLookAt(targetMoveLocation);
         agent.SetDestination(targetMoveLocation.position);
     }
 
@@ -77,4 +155,13 @@ public class BotController : PlayerController
         base.TakeRelic();
         UpdateTarget();
     }
+
+    public enum BotState 
+    { 
+        Fight,Flight,Search,Not_Started
+    }
+
+
+
+
 }

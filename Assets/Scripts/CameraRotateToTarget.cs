@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public class RotateToTarget : MonoBehaviour
@@ -5,10 +6,14 @@ public class RotateToTarget : MonoBehaviour
 
     //Look at related
     public Camera targetCamera;
+    public Transform targetToLookAt;
     Vector2 direction;
     Vector3 mousePosition;
     [SerializeField] protected Transform targetTransform; // --> preenchido pelo editor
     [SerializeField] protected FieldOfView viewScript;
+
+    [SerializeField] protected bool lookAtCursor = true;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -18,8 +23,18 @@ public class RotateToTarget : MonoBehaviour
     // Update is called once per frame
     void LateUpdate()
     {
-        LookAtCursor();
+        if (lookAtCursor)
+        {
+            LookAtCursor();
+        }
+        else
+        {
+            LookAtTarget();
+        }
+
     }
+
+
 
     protected void LookAtCursor()
     {
@@ -35,5 +50,20 @@ public class RotateToTarget : MonoBehaviour
         targetTransform.up = direction;
         viewScript.SetAimDirection(direction);
         viewScript.SetOrigin(transform.position);
+    }
+
+
+    protected void LookAtTarget()
+    {
+
+        direction = new Vector2(targetToLookAt.position.x - targetTransform.position.x, targetToLookAt.position.y - targetTransform.position.y);
+        targetTransform.up = direction;
+        viewScript.SetAimDirection(direction);
+        viewScript.SetOrigin(transform.position);
+    }
+
+    public void SetTargetToLookAt(Transform target) 
+    {
+        this.targetToLookAt = target;
     }
 }

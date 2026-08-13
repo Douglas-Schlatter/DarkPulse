@@ -10,13 +10,13 @@ public class ShooterController : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
 
 
-    void Start()
+    protected virtual void Start()
     {
         
     }
 
     // Update is called once per frame
-    void Update()
+    protected virtual void Update()
     {
         //Botão direito
         if (Input.GetMouseButtonDown(1))
@@ -51,7 +51,7 @@ public class ShooterController : MonoBehaviour
         }
     }
 
-    protected void Shoot()
+    public virtual void Shoot()
     {
         GameObject targetBullet = Instantiate(pData.bulletObj, firePoint.transform.position, firePoint.transform.rotation);
         //BulletController bulletScript = TryGetComponent<BulletController>();

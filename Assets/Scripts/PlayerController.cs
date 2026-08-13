@@ -195,13 +195,14 @@ public class PlayerController : MonoBehaviour
 
     }
 
-    private void OnTriggerEnter2D(Collider2D collision)
+    protected virtual void OnTriggerEnter2D(Collider2D collision)
     {
         //Se for uma relic (não sei se )
         if (collision.gameObject.CompareTag("Relic"))
         {
             OnTakeRelic?.Invoke();
         }
+
         if (collision.gameObject.CompareTag("Portal"))
         {
             if (hasRelic == true)
