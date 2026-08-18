@@ -14,6 +14,8 @@ public class BotController : PlayerController
     //Mov related
     [SerializeField] protected Transform targetMoveLocation;
     [SerializeField] protected NavMeshAgent agent;
+    [SerializeField] protected float distanceToHaveInterGoal;
+
 
     //Shooter Related
     [SerializeField] protected RotateToTarget rotator;
@@ -39,6 +41,8 @@ public class BotController : PlayerController
         agent = GetComponent<NavMeshAgent>();
         agent.updateRotation = false;
         agent.updateUpAxis = false;
+        distanceToHaveInterGoal = (this.pData as BotData).distanceToHaveIntermediaryPath;
+
 
         //UpdateTarget();
     }
@@ -81,11 +85,43 @@ public class BotController : PlayerController
     {
         //if we need to make initialization
         if (!stateInitated && lastBotState != BotState.Search)
-        {
+        {   /*
+            //If the goal is too far away make a intermediary goal, else just set goal
+            if (Vector2.Distance((Vector2)this.transform.position, (Vector2)targetRelic.transform.position) > distanceToHaveInterGoal)
+            {
+                LiveUpdateIntermediaryGoal(targetRelic.transform);
+
+                
+            }
+            else 
+            {
+                UpdateTarget();
+            }
+            */
+
+            //Demonstração
             UpdateTarget();
+
             stateInitated = true;
             
         }
+
+
+        /*
+        //If the real target is closer then the intermediary goal, set it as goal
+        if (Vector2.Distance((Vector2)this.transform.position, (Vector2)targetRelic.transform.position) <= distanceToHaveInterGoal)
+        {
+            UpdateTarget();
+        }
+        else 
+        {
+            LiveUpdateIntermediaryGoal(targetRelic.transform);
+        }
+        */
+
+
+
+
         //for now i am going to just change state when more or equal then 5 enemies close
         if (enemyCounter.GetCloseEnemyCount() >= 5)
         {
@@ -93,21 +129,31 @@ public class BotController : PlayerController
             lastBotState = BotState.Search;
             currentBotState = BotState.Fight;
         }
+
+        if (hasRelic)
+        {
+            stateInitated = false;
+            lastBotState = BotState.Search;
+            currentBotState = BotState.Flight;
+        }
         
 
     }
+
+
+
     protected void FightState()
     {
         //if we need to make initialization
-        if (!stateInitated && lastBotState != BotState.Fight)
-        {
+        //if (!stateInitated && lastBotState != BotState.Fight)
+        //{
             //UpdateTarget();
             var closestEnemy = enemyCounter.GetClosestEnemy();
             rotator.SetTargetToLookAt(closestEnemy.gameObject.transform);
             botShooter.SetIsInFightMode(true);
             Vector3 runToPosition = CalcRunToLocation(closestEnemy.gameObject.transform, (this.pData as BotData).runToLocationDistance);
             agent.SetDestination(runToPosition);
-        }
+       // }
         //Check wich bot of the current bots around me are the closest
 
 
@@ -117,14 +163,68 @@ public class BotController : PlayerController
             stateInitated = false;
             botShooter.SetIsInFightMode(false);
             lastBotState = BotState.Fight;
-            currentBotState = BotState.Search;
+            if (hasRelic)
+            {
+                currentBotState = BotState.Flight;
+            }
+            else 
+            {
+                currentBotState = BotState.Search;
+            }
+                
         }
     }
 
 
     protected void FlightState()
     {
-        throw new NotImplementedException();
+        //if we need to make initialization
+        if (!stateInitated && lastBotState != BotState.Flight)
+        {
+            /*
+            //If the goal is too far away make a intermediary goal, else just set goal
+            if (Vector2.Distance((Vector2)this.transform.position, (Vector2)targetPortal.transform.position) > distanceToHaveInterGoal)
+            {
+                LiveUpdateIntermediaryGoal(targetPortal.transform);
+            }
+            else
+            {
+                UpdateTarget();
+            }
+            */
+            UpdateTarget();
+
+            stateInitated = true;
+
+        }
+
+        /*
+        //If the real target is closer then the intermediary goal, set it as goal
+        if (Vector2.Distance((Vector2)this.transform.position, (Vector2)targetPortal.transform.position) <= distanceToHaveInterGoal)
+        {
+            UpdateTarget();
+        }
+        else
+        {
+            LiveUpdateIntermediaryGoal(targetPortal.transform);
+        }
+        */
+
+        //for now i am going to just change state when more or equal then 5 enemies close
+        if (enemyCounter.GetCloseEnemyCount() >= 5)
+        {
+            stateInitated = false;
+            lastBotState = BotState.Flight;
+            currentBotState = BotState.Fight;
+        }
+
+        if (!hasRelic)
+        {
+            stateInitated = false;
+            lastBotState = BotState.Flight;
+            currentBotState = BotState.Search;
+        }
+
     }
 
 
@@ -151,17 +251,30 @@ public class BotController : PlayerController
 
     protected void UpdateTarget()
     {
+        targetMoveLocation = UpdateTargetLocationWithRelic();
+        rotator.SetTargetToLookAt(targetMoveLocation);
+        agent.SetDestination(targetMoveLocation.position);
+    }
+
+    protected void LiveUpdateIntermediaryGoal(Transform targetLocation)
+    {
+        Vector2 intermediaryGoal = CalcIntermediaryGoalLocation(targetLocation, distanceToHaveInterGoal);
+        GameObject interTransform = new GameObject();
+        interTransform.transform.position = new Vector3(intermediaryGoal.x, intermediaryGoal.y, this.transform.position.z);
+        SetTarget(interTransform.transform);
+    }
+
+    protected Transform UpdateTargetLocationWithRelic()
+    {
         if (!hasRelic)
         {
-            targetMoveLocation = targetRelic.transform;
-            
+            return targetRelic.transform;
+
         }
         else
         {
-            targetMoveLocation = targetPortal.transform;
+            return targetPortal.transform;
         }
-        rotator.SetTargetToLookAt(targetMoveLocation);
-        agent.SetDestination(targetMoveLocation.position);
     }
 
     protected override void TakeRelic()
@@ -175,6 +288,15 @@ public class BotController : PlayerController
         Vector2 runDirection = (this.transform.position - closestEnemy.position).normalized;
 
         Vector2 inter = (Vector2)this.transform.position + (runDirection * distanceToGetBack);
+
+        return new Vector3(inter.x, inter.y, this.transform.position.z);
+    }
+
+    protected Vector3 CalcIntermediaryGoalLocation(Transform targetLocation, float distanceToGoTo)
+    {
+        Vector2 runDirection = (this.transform.position + targetLocation.position).normalized;
+
+        Vector2 inter = (Vector2)this.transform.position + (runDirection * distanceToGoTo);
 
         return new Vector3(inter.x, inter.y, this.transform.position.z);
     }

@@ -1174,7 +1174,7 @@ MonoBehaviour:
   enemySurface: {fileID: 1941156007}
   spawnLocations: []
   currentDifficulty: 0
-  targetDifficulty: 20
+  targetDifficulty: 15
   currentScore: 0
   baseEnemyObj: {fileID: 2968152444548859011, guid: 85919c1084616b44983fbdd50f9ed326, type: 3}
   timeBetweenWaves: 10
@@ -5491,6 +5491,7 @@ MonoBehaviour:
   targetPortal: {fileID: 0}
   targetMoveLocation: {fileID: 0}
   agent: {fileID: 8829720896990235046}
+  distanceToHaveInterGoal: 0
   rotator: {fileID: 2261146496416725083}
   lastBotState: 3
   currentBotState: 2
