@@ -70,6 +70,10 @@ public class BotController : PlayerController
                 break;
         }
 
+        if (agent.pathPending)
+        {
+            Debug.LogWarning("Calculating path " +Time.deltaTime);
+        }
 
     }
 
@@ -86,7 +90,7 @@ public class BotController : PlayerController
         if (enemyCounter.GetCloseEnemyCount() >= 5)
         {
             stateInitated = false;
-            
+            lastBotState = BotState.Search;
             currentBotState = BotState.Fight;
         }
         
@@ -101,6 +105,8 @@ public class BotController : PlayerController
             var closestEnemy = enemyCounter.GetClosestEnemy();
             rotator.SetTargetToLookAt(closestEnemy.gameObject.transform);
             botShooter.SetIsInFightMode(true);
+            Vector3 runToPosition = CalcRunToLocation(closestEnemy.gameObject.transform, (this.pData as BotData).runToLocationDistance);
+            agent.SetDestination(runToPosition);
         }
         //Check wich bot of the current bots around me are the closest
 
@@ -110,6 +116,7 @@ public class BotController : PlayerController
         {
             stateInitated = false;
             botShooter.SetIsInFightMode(false);
+            lastBotState = BotState.Fight;
             currentBotState = BotState.Search;
         }
     }
@@ -161,6 +168,15 @@ public class BotController : PlayerController
     {
         base.TakeRelic();
         UpdateTarget();
+    }
+
+    protected Vector3 CalcRunToLocation(Transform closestEnemy,float distanceToGetBack)
+    {
+        Vector2 runDirection = (this.transform.position - closestEnemy.position).normalized;
+
+        Vector2 inter = (Vector2)this.transform.position + (runDirection * distanceToGetBack);
+
+        return new Vector3(inter.x, inter.y, this.transform.position.z);
     }
 
     public enum BotState 

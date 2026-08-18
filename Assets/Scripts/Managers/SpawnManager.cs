@@ -10,7 +10,8 @@ public class SpawnManager : MonoBehaviour
     protected GameManager gm;
     [SerializeField] protected string gmName = "GameManager"; // Depois quando criarmos varias instancias de 
                                                               // de jogo teremos gm1 gm2 gm3 .. dai temos que pegar diferentes
-    [SerializeField] protected NavMeshSurface targetSurface;
+    [SerializeField] protected NavMeshSurface playerSurface;
+    [SerializeField] protected NavMeshSurface enemySurface;
     //Spawn Related
     [SerializeField] protected List<GameObject> spawnLocations;
     List<EnemyController> enemiesAlive; // se usar eventos teoricamente ainda não precisa disso
@@ -46,7 +47,8 @@ public class SpawnManager : MonoBehaviour
 
     void Start()
     {
-        targetSurface.BuildNavMesh();
+        playerSurface.BuildNavMesh();
+        enemySurface.BuildNavMesh();
         SpawnWave();
         //StartCoroutine(spawnWithDelay());
     }
@@ -105,7 +107,8 @@ public class SpawnManager : MonoBehaviour
     {
         //um macete pq n tava spawnando assim que começa o jogo
         yield return new WaitForSeconds(1);
-        targetSurface.BuildNavMesh();
+        playerSurface.BuildNavMesh();
+        enemySurface.BuildNavMesh();
         //yield return new WaitForSeconds(4);
         //SpawnWave();
     }

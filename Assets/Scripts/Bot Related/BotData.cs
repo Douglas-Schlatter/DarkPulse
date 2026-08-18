@@ -6,4 +6,5 @@ public class BotData : PlayerData
 {
     [Header("BotRelated")]
     public float shootRate = 3f;// shoots per seconds
+    public float runToLocationDistance = 1f;
 }

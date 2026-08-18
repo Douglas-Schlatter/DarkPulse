@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 4164944422685908018}
   - component: {fileID: 6680942664530185867}
   - component: {fileID: 1005170427014167810}
+  - component: {fileID: 1066515450420208682}
   m_Layer: 7
   m_Name: Enemy
   m_TagString: Enemy
@@ -143,6 +144,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyController
   enemyData: {fileID: 11400000, guid: d7ed78400603b99488e5f38268b4e914, type: 2}
   currentLife: 0
+  maxDistUntilSuicide: 0
   target: {fileID: 0}
   agent: {fileID: 0}
 --- !u!195 &1005170427014167810
@@ -153,7 +155,7 @@ NavMeshAgent:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2968152444548859011}
   m_Enabled: 1
-  m_AgentTypeID: 0
+  m_AgentTypeID: -1372625422
   m_Radius: 0.49999997
   m_Speed: 3.5
   m_Acceleration: 70
@@ -167,3 +169,19 @@ NavMeshAgent:
   m_BaseOffset: 0.99999994
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
+--- !u!114 &1066515450420208682
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2968152444548859011}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9809bf1345abc5648af68b3a82653f08, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NavMeshPlus::NavMeshPlus.Components.NavMeshModifier
+  m_OverrideArea: 1
+  m_Area: 1
+  m_IgnoreFromBuild: 0
+  m_AffectedAgents: 00000000

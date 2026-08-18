@@ -1181,7 +1181,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpawnManager
   gmName: GameManager
-  targetSurface: {fileID: 1489988560}
+  playerSurface: {fileID: 1489988560}
+  enemySurface: {fileID: 1489988560}
   spawnLocations: []
   currentDifficulty: 0
   targetDifficulty: 20
@@ -3548,7 +3549,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e04976799df50f54ba128eff723155a7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: NavMeshPlus::NavMeshPlus.Components.NavMeshSurface
-  m_AgentTypeID: 0
+  m_AgentTypeID: -1372625422
   m_CollectObjects: 0
   m_Size: {x: 10, y: 10, z: 10}
   m_Center: {x: 0, y: 2, z: 0}
