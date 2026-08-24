@@ -9,4 +9,7 @@ public class BotData : PlayerData
     public float runToLocationDistance = 1f;
     [Header("Path Related")]
     public float distanceToHaveIntermediaryPath = 10f;
+    [Header("UtilityLayer Related")]
+    public int maxValueEnemyCount = 20;
+
 }

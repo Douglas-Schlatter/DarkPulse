@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
+using System.Xml.Linq;
 using Unity.VisualScripting;
 using UnityEditor.Search;
 using UnityEngine;
@@ -17,6 +19,9 @@ public class BotController : PlayerController
     [SerializeField] protected float distanceToHaveInterGoal;
     [SerializeField] protected GameObject intermediaryGoal;
 
+    //Utiliy layer
+    [SerializeField] protected GameManager gameManager;
+    [SerializeField] protected string gmName = "GameManager";
 
     //Shooter Related
     [SerializeField] protected RotateToTarget rotator;
@@ -43,7 +48,15 @@ public class BotController : PlayerController
         agent.updateRotation = false;
         agent.updateUpAxis = false;
         distanceToHaveInterGoal = (this.pData as BotData).distanceToHaveIntermediaryPath;
-
+        try
+        {
+            gameManager = GameObject.Find(gmName).GetComponent<GameManager>();
+        }
+        catch (System.Exception)
+        {
+            Debug.Log("Game Manager: " + gmName + "nao encontrato");
+            throw;
+        }
 
         //UpdateTarget();
     }
@@ -60,6 +73,9 @@ public class BotController : PlayerController
     override protected void Update()
     {
         HandleDamageCooldown();
+
+        currentBotState = UtilityLayer();
+
         switch (currentBotState)
         {
             case BotState.Fight:
@@ -80,6 +96,55 @@ public class BotController : PlayerController
             //Debug.LogWarning("Calculating path " +Time.deltaTime);
         }
 
+    }
+
+    /// <summary>
+    /// Responsable for calculating the value of the possible states of the bot
+    /// </summary>
+    /// <returns></returns>
+    protected BotState UtilityLayer()
+    {
+        //This is the brain of the bot
+        double searchStateValue, flightStateValue, fightStateValue;
+        byte hasRelicBinary = Unsafe.As<bool, byte>(ref hasRelic);
+
+        BotState nextState = BotState.Search;
+
+        searchStateValue = (1 - hasRelicBinary) * ((Math.Min((gameManager.timeSinceStartSim / 60 * 10), 1) * 2 + (1 / Vector2.Distance((Vector2)this.transform.position,(Vector2)targetRelic.transform.position)+1)) / 3);
+
+        flightStateValue = hasRelicBinary * ((Math.Min((gameManager.timeSinceStartSim / 60 * 10), 1) * 2 + (1 / Vector2.Distance((Vector2)this.transform.position, (Vector2)targetPortal.transform.position)+1)) / 3);
+
+
+
+        int currentEnemyCount = enemyCounter.GetCloseEnemyCount();
+
+        if (currentEnemyCount > 0)
+        {
+            var closestEnemy = enemyCounter.GetClosestEnemy();
+            fightStateValue =  ((Math.Min(currentEnemyCount/(pData as BotData).maxValueEnemyCount, 1) + (1 /closestEnemy.distance+1)) / 3);
+        }
+        else 
+        {
+            // não temos nenhum inimigo perto
+            // quando não temos inimigo esse calculo se aproxima de infinito , perguntar pro sor se poss deixar assim
+            fightStateValue = 0;
+        }
+
+        if (fightStateValue >= searchStateValue && fightStateValue >= flightStateValue)
+        {
+            nextState = BotState.Fight;
+        }
+        else if (flightStateValue >= searchStateValue)
+        {
+            nextState = BotState.Flight;
+        }
+        //if searchStateValue > fligyt there is no reason to calculate it again
+
+
+        Debug.LogWarning("Flight Value: "+flightStateValue+" Search Value: "+searchStateValue+ " Fight Value: "+fightStateValue+" Chosen State: "+nextState);
+        //fightStateValue
+        //searchStateValue 
+        return nextState;
     }
 
     protected void SearchState()
@@ -119,10 +184,10 @@ public class BotController : PlayerController
             //Debug.Log("UpdateIntermediary");
             LiveUpdateIntermediaryGoal(targetRelic.transform);
         }
-        
 
 
-
+        /*
+        //OLD CODE WHEN DIDN'T HAD UTILITY LAYER
 
         //for now i am going to just change state when more or equal then 5 enemies close
         if (enemyCounter.GetCloseEnemyCount() >= 5)
@@ -138,7 +203,7 @@ public class BotController : PlayerController
             lastBotState = BotState.Search;
             currentBotState = BotState.Flight;
         }
-        
+        */
 
     }
 
@@ -159,6 +224,10 @@ public class BotController : PlayerController
         //Check wich bot of the current bots around me are the closest
 
 
+
+        /*
+        //OLD CODE WHEN DIDN'T HAD UTILITY LAYER
+
         //for now i am going to just change state when less then 5 enemies close
         if (enemyCounter.GetCloseEnemyCount() < 5)
         {
@@ -175,6 +244,7 @@ public class BotController : PlayerController
             }
                 
         }
+        */
     }
 
 
@@ -210,7 +280,10 @@ public class BotController : PlayerController
         {
             LiveUpdateIntermediaryGoal(targetPortal.transform);
         }
-        
+
+
+                /*
+        //OLD CODE WHEN DIDN'T HAD UTILITY LAYER
 
         //for now i am going to just change state when more or equal then 5 enemies close
         if (enemyCounter.GetCloseEnemyCount() >= 5)
@@ -226,6 +299,7 @@ public class BotController : PlayerController
             lastBotState = BotState.Flight;
             currentBotState = BotState.Search;
         }
+                */
 
     }
 

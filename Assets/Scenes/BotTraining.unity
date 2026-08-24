@@ -1090,6 +1090,7 @@ MonoBehaviour:
   homePortal: {fileID: 1442832783}
   playerRelicHolder: {fileID: 3534225677780936958}
   playerFollowRelic: {fileID: 6015227362175610128}
+  timeSinceStartSim: 0
 --- !u!4 &250724602
 Transform:
   m_ObjectHideFlags: 0
@@ -5524,6 +5525,8 @@ MonoBehaviour:
   agent: {fileID: 8829720896990235046}
   distanceToHaveInterGoal: 0
   intermediaryGoal: {fileID: 319556944}
+  gameManager: {fileID: 0}
+  gmName: GameManager
   rotator: {fileID: 2261146496416725083}
   lastBotState: 3
   currentBotState: 2

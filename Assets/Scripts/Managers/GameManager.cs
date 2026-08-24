@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Xml.Linq;
 using UnityEngine;
@@ -21,6 +22,9 @@ public class GameManager : MonoBehaviour
     public GameObject homePortal;
     public GameObject playerRelicHolder; //mdar como isso esta sendo feito dps
     public SimpleRotateToTarget playerFollowRelic;
+
+    //Time Related
+    public double timeSinceStartSim = 0f;
 
     protected void Awake()
     {
@@ -46,6 +50,14 @@ public class GameManager : MonoBehaviour
     void Update()
     {
         
+    }
+
+    private void FixedUpdate()
+    {
+        timeSinceStartSim += Time.deltaTime;
+        //Arredondando por causa de erro numerico
+        timeSinceStartSim = Math.Round(timeSinceStartSim, 2);
+        //Debug.Log(timeSinceStartSim);
     }
 
     public Transform GetPlayerTransform()
@@ -74,7 +86,7 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        int index = Random.Range(0, possiblePositions.Count);
+        int index = UnityEngine.Random.Range(0, possiblePositions.Count);
         GameObject chosenPosition = possiblePositions[index];
 
         targetRelic = Instantiate(relicPrefab, chosenPosition.transform.position, chosenPosition.transform.rotation);
