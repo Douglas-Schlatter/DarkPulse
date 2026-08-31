@@ -9,6 +9,8 @@ using UnityEngine.AI;
 
 public class BotController : PlayerController
 {
+    BotData botData;
+
     //Runtime related
     public GameObject targetRelic;
     public GameObject targetPortal;
@@ -24,7 +26,7 @@ public class BotController : PlayerController
     [SerializeField] protected string gmName = "GameManager";
 
     //Shooter Related
-    [SerializeField] protected RotateToTarget rotator;
+    [SerializeField] protected BotRotateToTarget rotator;
 
     //State Related 
     [SerializeField] protected BotState lastBotState = BotState.Not_Started;
@@ -34,6 +36,7 @@ public class BotController : PlayerController
     //Fight Related
     [SerializeField] protected CloseEnemyCounter enemyCounter; // --> preenchido no editor
     [SerializeField] protected BotShooterController botShooter; // --> preenchido no editor
+    protected GameObject lastEnemy = null;
     protected override void Awake()
     {
         base.Awake();
@@ -42,6 +45,7 @@ public class BotController : PlayerController
     }
     protected void Start()
     {
+        botData = pData as BotData;
         botShooter = GetComponent<BotShooterController>();
         botShooter.botData = (BotData)this.pData;
         agent = GetComponent<NavMeshAgent>();
@@ -59,7 +63,10 @@ public class BotController : PlayerController
         }
 
         //UpdateTarget();
+        BotConfiguration();
     }
+
+
 
     protected void OnEnable()
     {
@@ -80,12 +87,15 @@ public class BotController : PlayerController
         {
             case BotState.Fight:
                 FightState();
+                lastBotState = BotState.Fight;
                 break;
             case BotState.Flight:
                 FlightState();
+                lastBotState = BotState.Flight;
                 break;
             case BotState.Search:
                 SearchState();
+                lastBotState = BotState.Search;
                 break;
             default:
                 break;
@@ -109,10 +119,13 @@ public class BotController : PlayerController
         byte hasRelicBinary = Unsafe.As<bool, byte>(ref hasRelic);
 
         BotState nextState = BotState.Search;
+        float distanceToRelic = Vector2.Distance((Vector2)this.transform.position, (Vector2)targetRelic.transform.position);
 
-        searchStateValue = (1 - hasRelicBinary) * ((Math.Min((gameManager.timeSinceStartSim / 60 * 10), 1) * 2 + (1 / Vector2.Distance((Vector2)this.transform.position,(Vector2)targetRelic.transform.position)+1)) / 3);
+        float distanceToPortal = Vector2.Distance((Vector2)this.transform.position, (Vector2)targetPortal.transform.position);
 
-        flightStateValue = hasRelicBinary * ((Math.Min((gameManager.timeSinceStartSim / 60 * 10), 1) * 2 + (1 / Vector2.Distance((Vector2)this.transform.position, (Vector2)targetPortal.transform.position)+1)) / 3);
+        searchStateValue = (1 - hasRelicBinary) * ((Math.Min((gameManager.timeSinceStartSim / (60 * 10)), 1) * 2 + (1 /(distanceToRelic + 1))) / 3);
+
+        flightStateValue = hasRelicBinary * ((Math.Min((gameManager.timeSinceStartSim / (60 * 10)), 1) * 2 + (1 /(distanceToPortal + 1))) / 3);
 
 
 
@@ -121,7 +134,7 @@ public class BotController : PlayerController
         if (currentEnemyCount > 0)
         {
             var closestEnemy = enemyCounter.GetClosestEnemy();
-            fightStateValue =  ((Math.Min(currentEnemyCount/(pData as BotData).maxValueEnemyCount, 1) + (1 /closestEnemy.distance+1)) / 3);
+            fightStateValue =  ((Math.Min(currentEnemyCount/(pData as BotData).maxValueEnemyCount, 1) + (1 /(closestEnemy.distance+1))) / 3);
         }
         else 
         {
@@ -144,6 +157,17 @@ public class BotController : PlayerController
         Debug.LogWarning("Flight Value: "+flightStateValue+" Search Value: "+searchStateValue+ " Fight Value: "+fightStateValue+" Chosen State: "+nextState);
         //fightStateValue
         //searchStateValue 
+
+        //If the next state is different than the previus state, set as not started
+        if (lastBotState != nextState)
+        {
+            if (lastBotState == BotState.Fight)
+            {
+                botShooter.SetIsInFightMode(false);
+            }
+
+            stateInitated = false;
+        }
         return nextState;
     }
 
@@ -214,16 +238,24 @@ public class BotController : PlayerController
         //if we need to make initialization
         if (!stateInitated && lastBotState != BotState.Fight)
         {
-            //UpdateTarget();
-            var closestEnemy = enemyCounter.GetClosestEnemy();
-            rotator.SetTargetToLookAt(closestEnemy.gameObject.transform);
             botShooter.SetIsInFightMode(true);
-            Vector3 runToPosition = CalcRunToLocation(closestEnemy.gameObject.transform, (this.pData as BotData).runToLocationDistance);
-            agent.SetDestination(runToPosition);
+
         }
         //Check wich bot of the current bots around me are the closest
 
+  
+        var closestEnemy = enemyCounter.GetClosestEnemy();
+        float noiseRange = botData.GetAimNoise(botData.botExp);
+        float noise = UnityEngine.Random.Range(-noiseRange, noiseRange);
+        Vector3 targetVector = closestEnemy.gameObject.transform.position;
 
+        targetVector = new Vector3(targetVector.x + noise, targetVector.y + noise, targetVector.z);
+
+        //new Transform targetTransform= 
+        rotator.SetTargetToLookAt(targetVector);
+
+        Vector3 runToPosition = CalcRunToLocation(closestEnemy.gameObject.transform, (this.pData as BotData).runToLocationDistance);
+        agent.SetDestination(runToPosition);
 
         /*
         //OLD CODE WHEN DIDN'T HAD UTILITY LAYER
@@ -338,6 +370,11 @@ public class BotController : PlayerController
         
         intermediaryGoal.transform.position = new Vector3(intermediaryGoalPosition.x, intermediaryGoalPosition.y, this.transform.position.z);
         SetTarget(intermediaryGoal.transform);
+    }
+
+    protected void BotConfiguration()
+    {
+        //throw new NotImplementedException();
     }
 
     protected Transform UpdateTargetLocationWithRelic()

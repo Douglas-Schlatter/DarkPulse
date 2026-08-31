@@ -7,8 +7,8 @@ public class RotateToTarget : MonoBehaviour
     //Look at related
     public Camera targetCamera;
     public Transform targetToLookAt;
-    Vector2 direction;
-    Vector3 mousePosition;
+    protected Vector2 direction;
+    protected Vector3 mousePosition;
     [SerializeField] protected Transform targetTransform; // --> preenchido pelo editor
     [SerializeField] protected FieldOfView viewScript;
 
@@ -53,7 +53,7 @@ public class RotateToTarget : MonoBehaviour
     }
 
 
-    protected void LookAtTarget()
+    protected virtual void LookAtTarget()
     {
 
         direction = new Vector2(targetToLookAt.position.x - targetTransform.position.x, targetToLookAt.position.y - targetTransform.position.y);
@@ -62,7 +62,7 @@ public class RotateToTarget : MonoBehaviour
         viewScript.SetOrigin(transform.position);
     }
 
-    public void SetTargetToLookAt(Transform target) 
+    public virtual void SetTargetToLookAt(Transform target) 
     {
         this.targetToLookAt = target;
     }

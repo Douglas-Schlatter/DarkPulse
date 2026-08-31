@@ -4792,23 +4792,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f8f033d5ca4d97a48b1d5f722a4796f8, type: 3}
---- !u!114 &2261146496416725083
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5384564579508770846}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 76e875a9f4cfb6b4aa593a891760c77b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RotateToTarget
-  targetCamera: {fileID: 519420031}
-  targetToLookAt: {fileID: 0}
-  targetTransform: {fileID: 7435732419764734046}
-  viewScript: {fileID: 1466180615}
-  lookAtCursor: 0
 --- !u!4 &2789618252471471407
 Transform:
   m_ObjectHideFlags: 0
@@ -5146,7 +5129,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7435732419764734046}
-  - component: {fileID: 2261146496416725083}
+  - component: {fileID: 7435732419764734047}
   m_Layer: 0
   m_Name: Player Rotator
   m_TagString: Player
@@ -5408,6 +5391,25 @@ Transform:
   - {fileID: 6198860643063041678}
   m_Father: {fileID: 6533394606874914385}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7435732419764734047
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5384564579508770846}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39ad50224ebef4145a73d2c8b6cd8885, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BotRotateToTarget
+  targetCamera: {fileID: 519420031}
+  targetToLookAt: {fileID: 0}
+  targetTransform: {fileID: 7435732419764734046}
+  viewScript: {fileID: 1466180615}
+  lookAtCursor: 0
+  targetToLookAtVector: {x: 0, y: 0, z: 0}
+  lookingAtEnemy: 0
 --- !u!1 &8086122841339216396
 GameObject:
   m_ObjectHideFlags: 0
@@ -5527,7 +5529,7 @@ MonoBehaviour:
   intermediaryGoal: {fileID: 319556944}
   gameManager: {fileID: 0}
   gmName: GameManager
-  rotator: {fileID: 2261146496416725083}
+  rotator: {fileID: 7435732419764734047}
   lastBotState: 3
   currentBotState: 2
   stateInitated: 0

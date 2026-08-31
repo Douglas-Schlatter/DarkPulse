@@ -30,3 +30,10 @@ MonoBehaviour:
   bulletQuantity: 1
   bulletObj: {fileID: 4312175780227128160, guid: 418fdda4542a8d94c87c89566971220d, type: 3}
   shootRate: 3
+  runToLocationDistance: 1
+  distanceToHaveIntermediaryPath: 10
+  maxValueEnemyCount: 20
+  botExp: 0
+  rookieAimNoise: 1
+  interAimNoise: 0.5
+  advAimNoise: 0
