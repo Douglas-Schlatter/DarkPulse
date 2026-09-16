@@ -1,3 +1,4 @@
+using System;
 using UnityEditor.Search;
 using UnityEngine;
 
@@ -12,6 +13,8 @@ public class BotShooterController : ShooterController
     //[SerializeField] protected bool canShoot = true;
     [SerializeField] protected float currentShootRate = 3f;
     [SerializeField] protected float nextShotTime;
+
+    public event Action OnReadyToShoot;
     protected override void Start()
     {
         base.Start();
@@ -24,6 +27,8 @@ public class BotShooterController : ShooterController
     {
         if (Time.time >= nextShotTime && isInFightMode)
         {
+            OnReadyToShoot?.Invoke();
+
             Shoot();
             nextShotTime = Time.time + 1f / currentShootRate;
         }
@@ -34,5 +39,9 @@ public class BotShooterController : ShooterController
     public void SetIsInFightMode(bool targetBool)
     {
         isInFightMode = targetBool;
+        //reset 
     }
+
+
+
 }

@@ -34,6 +34,9 @@ MonoBehaviour:
   distanceToHaveIntermediaryPath: 10
   maxValueEnemyCount: 20
   botExp: 0
-  rookieAimNoise: 1
-  interAimNoise: 0.5
-  advAimNoise: 0
+  rookieHitProb: 50
+  interHitProb: 70
+  advHitProb: 95
+  rookieAimNoise: 2
+  interAimNoise: 2
+  advAimNoise: 2

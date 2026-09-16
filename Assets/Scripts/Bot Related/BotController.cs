@@ -64,6 +64,7 @@ public class BotController : PlayerController
 
         //UpdateTarget();
         BotConfiguration();
+        botShooter.OnReadyToShoot += ReadyToShoot;
     }
 
 
@@ -139,7 +140,7 @@ public class BotController : PlayerController
         else 
         {
             // não temos nenhum inimigo perto
-            // quando não temos inimigo esse calculo se aproxima de infinito , perguntar pro sor se poss deixar assim
+            // quando não temos inimigo esse calculo se aproxima de infinito , perguntar pro sor se posso deixar assim
             fightStateValue = 0;
         }
 
@@ -241,18 +242,10 @@ public class BotController : PlayerController
             botShooter.SetIsInFightMode(true);
 
         }
-        //Check wich bot of the current bots around me are the closest
-
-  
         var closestEnemy = enemyCounter.GetClosestEnemy();
-        float noiseRange = botData.GetAimNoise(botData.botExp);
-        float noise = UnityEngine.Random.Range(-noiseRange, noiseRange);
-        Vector3 targetVector = closestEnemy.gameObject.transform.position;
 
-        targetVector = new Vector3(targetVector.x + noise, targetVector.y + noise, targetVector.z);
 
-        //new Transform targetTransform= 
-        rotator.SetTargetToLookAt(targetVector);
+       
 
         Vector3 runToPosition = CalcRunToLocation(closestEnemy.gameObject.transform, (this.pData as BotData).runToLocationDistance);
         agent.SetDestination(runToPosition);
@@ -279,6 +272,38 @@ public class BotController : PlayerController
         */
     }
 
+    protected void ReadyToShoot()
+    {
+        var closestEnemy = enemyCounter.GetClosestEnemy();
+        //Check wich bot of the current bots around me are the closest
+        float probHit = UnityEngine.Random.Range(0, 101);
+        Vector3 targetVector;
+        if (probHit <= botData.GetHitProb(botData.botExp))
+        {
+            //hit
+            Debug.Log("HIT -> ProHit: " + probHit + " cut:" + botData.GetHitProb(botData.botExp));
+           targetVector = closestEnemy.gameObject.transform.position;
+
+
+        }
+        else
+        {
+            //dont hit
+            Debug.Log("MISS -> ProHit: " + probHit + " cut:" + botData.GetHitProb(botData.botExp));
+            float noiseRange = botData.GetAimNoise(botData.botExp);
+            float noise = UnityEngine.Random.Range(-noiseRange, noiseRange); //tem que controlar melhor isso aqui esta acertando muito com esse tipoo de rando talvez so n atirar
+            targetVector = closestEnemy.gameObject.transform.position;
+
+            targetVector = new Vector3(targetVector.x + noise, targetVector.y + noise, targetVector.z);
+
+        }
+
+
+
+
+        //new Transform targetTransform = 
+        rotator.SetTargetToLookAt(targetVector);
+    }
 
     protected void FlightState()
     {

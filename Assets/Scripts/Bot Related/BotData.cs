@@ -18,7 +18,9 @@ public class BotData : PlayerData
     public int maxValueEnemyCount = 20;
     [Header("Experience Related")]
     public BotExperience botExp = BotExperience.Rookie;
+    public float rookieHitProb, interHitProb, advHitProb;
     public float rookieAimNoise, interAimNoise, advAimNoise;
+
 
     public float GetAimNoise(BotExperience targetExperience)
     {
@@ -32,6 +34,25 @@ public class BotData : PlayerData
                 break;
             case BotExperience.Advanced:
                 return advAimNoise;
+                break;
+            default:
+                return 0;
+                break;
+        }
+    }
+
+    public float GetHitProb(BotExperience targetExperience)
+    {
+        switch (targetExperience)
+        {
+            case BotExperience.Rookie:
+                return rookieHitProb;
+                break;
+            case BotExperience.Intermiediary:
+                return interHitProb;
+                break;
+            case BotExperience.Advanced:
+                return advHitProb;
                 break;
             default:
                 return 0;
