@@ -5,8 +5,8 @@ using UnityEngine;
 public class BotData : PlayerData
 {
     public enum BotExperience
-    { 
-        Rookie,Intermiediary,Advanced
+    {
+        Rookie, Intermiediary, Advanced
     }
 
     [Header("BotRelated")]
@@ -19,10 +19,10 @@ public class BotData : PlayerData
     [Header("Experience Related")]
     public BotExperience botExp = BotExperience.Rookie;
     public float rookieHitProb, interHitProb, advHitProb;
-    public float rookieAimNoise, interAimNoise, advAimNoise;
+    public float[] rookieAimNoise, interAimNoise, advAimNoise;
 
 
-    public float GetAimNoise(BotExperience targetExperience)
+    public float[] GetAimNoise(BotExperience targetExperience)
     {
         switch (targetExperience)
         {
@@ -36,7 +36,7 @@ public class BotData : PlayerData
                 return advAimNoise;
                 break;
             default:
-                return 0;
+                return null;
                 break;
         }
     }

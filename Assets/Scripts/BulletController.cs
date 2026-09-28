@@ -1,5 +1,7 @@
+using System.Diagnostics;
 using Unity.VisualScripting;
 using UnityEngine;
+using Debug = UnityEngine.Debug;
 
 public class BulletController : MonoBehaviour
 {
@@ -40,6 +42,7 @@ public class BulletController : MonoBehaviour
             --pierce;
             if (pierce <= 0)
             {
+                Debug.LogWarning("HIT ENEMY");
                 Destroy(this.gameObject);
             }
         }
@@ -47,7 +50,7 @@ public class BulletController : MonoBehaviour
         if (collision.gameObject.CompareTag("Obstacle"))
         {
 
-            
+            Debug.LogWarning("OBS HIT");
             Destroy(this.gameObject); // Destroi a bala ao colidir
         }
     }

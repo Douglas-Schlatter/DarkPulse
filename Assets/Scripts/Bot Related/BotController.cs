@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Xml.Linq;
+using Unity.Mathematics;
 using Unity.VisualScripting;
 using UnityEditor.Search;
 using UnityEngine;
@@ -155,7 +156,7 @@ public class BotController : PlayerController
         //if searchStateValue > fligyt there is no reason to calculate it again
 
 
-        Debug.LogWarning("Flight Value: "+flightStateValue+" Search Value: "+searchStateValue+ " Fight Value: "+fightStateValue+" Chosen State: "+nextState);
+        //Debug.LogWarning("Flight Value: "+flightStateValue+" Search Value: "+searchStateValue+ " Fight Value: "+fightStateValue+" Chosen State: "+nextState);
         //fightStateValue
         //searchStateValue 
 
@@ -290,11 +291,46 @@ public class BotController : PlayerController
         {
             //dont hit
             Debug.Log("MISS -> ProHit: " + probHit + " cut:" + botData.GetHitProb(botData.botExp));
-            float noiseRange = botData.GetAimNoise(botData.botExp);
-            float noise = UnityEngine.Random.Range(-noiseRange, noiseRange); //tem que controlar melhor isso aqui esta acertando muito com esse tipoo de rando talvez so n atirar
+
+            float[] noiseRange = botData.GetAimNoise(botData.botExp);
+
+            float noiseX, noiseY;
+            //X positive or negative?
+            if (UnityEngine.Random.Range(0, 2) < 0)
+            {
+                 noiseX = UnityEngine.Random.Range(noiseRange[0], noiseRange[1]);
+                //Y positive or negative?
+                if (UnityEngine.Random.Range(0, 2) < 0)
+                {
+                     noiseY = UnityEngine.Random.Range(noiseRange[0], noiseRange[1]);
+                }
+                else 
+                {
+                     noiseY = -(UnityEngine.Random.Range(noiseRange[0], noiseRange[1]));
+                }
+            }
+            else
+            {   //Y positive or negative?
+
+                 noiseX = -(UnityEngine.Random.Range(noiseRange[0], noiseRange[1]));
+
+                if (UnityEngine.Random.Range(0, 2) < 0)
+                {
+                     noiseY = UnityEngine.Random.Range(noiseRange[0], noiseRange[1]);
+                }
+                else
+                {
+                     noiseY = -(UnityEngine.Random.Range(noiseRange[0], noiseRange[1]));
+                }
+            }
+
+
+
+            
             targetVector = closestEnemy.gameObject.transform.position;
 
-            targetVector = new Vector3(targetVector.x + noise, targetVector.y + noise, targetVector.z);
+            targetVector = new Vector3(targetVector.x + noiseX, targetVector.y + noiseY, targetVector.z);
+
 
         }
 
