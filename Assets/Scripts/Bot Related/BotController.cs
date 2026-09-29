@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Xml.Linq;
@@ -66,6 +67,8 @@ public class BotController : PlayerController
         //UpdateTarget();
         BotConfiguration();
         botShooter.OnReadyToShoot += ReadyToShoot;
+
+        StartCoroutine(UtilityLayerWithDelay()); //REMEMBER TO KILL ALL COROUTINE WHEN RESETING THE SIMULATION
     }
 
 
@@ -77,13 +80,19 @@ public class BotController : PlayerController
         //agent.speed = enemyData.speed; 
         agent.speed = pData.maxSpeed;
         agent.acceleration = pData.speed;
+
+
     }
 
     override protected void Update()
     {
         HandleDamageCooldown();
 
-        currentBotState = UtilityLayer();
+        //OLD
+        //currentBotState = UtilityLayer();
+
+        
+
 
         switch (currentBotState)
         {
@@ -117,43 +126,9 @@ public class BotController : PlayerController
     protected BotState UtilityLayer()
     {
         //This is the brain of the bot
-        double searchStateValue, flightStateValue, fightStateValue;
-        byte hasRelicBinary = Unsafe.As<bool, byte>(ref hasRelic);
-
-        BotState nextState = BotState.Search;
-        float distanceToRelic = Vector2.Distance((Vector2)this.transform.position, (Vector2)targetRelic.transform.position);
-
-        float distanceToPortal = Vector2.Distance((Vector2)this.transform.position, (Vector2)targetPortal.transform.position);
-
-        searchStateValue = (1 - hasRelicBinary) * ((Math.Min((gameManager.timeSinceStartSim / (60 * 10)), 1) * 2 + (1 /(distanceToRelic + 1))) / 3);
-
-        flightStateValue = hasRelicBinary * ((Math.Min((gameManager.timeSinceStartSim / (60 * 10)), 1) * 2 + (1 /(distanceToPortal + 1))) / 3);
-
-
-
-        int currentEnemyCount = enemyCounter.GetCloseEnemyCount();
-
-        if (currentEnemyCount > 0)
-        {
-            var closestEnemy = enemyCounter.GetClosestEnemy();
-            fightStateValue =  ((Math.Min(currentEnemyCount/(pData as BotData).maxValueEnemyCount, 1) + (1 /(closestEnemy.distance+1))) / 3);
-        }
-        else 
-        {
-            // não temos nenhum inimigo perto
-            // quando não temos inimigo esse calculo se aproxima de infinito , perguntar pro sor se posso deixar assim
-            fightStateValue = 0;
-        }
-
-        if (fightStateValue >= searchStateValue && fightStateValue >= flightStateValue)
-        {
-            nextState = BotState.Fight;
-        }
-        else if (flightStateValue >= searchStateValue)
-        {
-            nextState = BotState.Flight;
-        }
+        BotState nextState = UtililityLayerProcess();
         //if searchStateValue > fligyt there is no reason to calculate it again
+
 
 
         //Debug.LogWarning("Flight Value: "+flightStateValue+" Search Value: "+searchStateValue+ " Fight Value: "+fightStateValue+" Chosen State: "+nextState);
@@ -172,6 +147,84 @@ public class BotController : PlayerController
         }
         return nextState;
     }
+
+
+    /// <summary>
+    /// method Overload to be a void
+    /// </summary>
+    protected IEnumerator UtilityLayerWithDelay()
+    {
+        BotState nextState = UtililityLayerProcess();
+        //if searchStateValue > fligyt there is no reason to calculate it again
+
+
+        //Debug.LogWarning("Flight Value: "+flightStateValue+" Search Value: "+searchStateValue+ " Fight Value: "+fightStateValue+" Chosen State: "+nextState);
+        //fightStateValue
+        //searchStateValue 
+
+        //If the next state is different than the previus state, set as not started
+
+        yield return new WaitForSeconds(botData.GetDecisionDelay(botData.botExp));
+
+        if (lastBotState != nextState)
+        {
+            if (lastBotState == BotState.Fight)
+            {
+                botShooter.SetIsInFightMode(false);
+            }
+
+            stateInitated = false;
+        }
+
+        currentBotState = nextState;
+
+        StartCoroutine(UtilityLayerWithDelay());
+    }
+
+    protected BotState UtililityLayerProcess()
+    {
+        //This is the brain of the bot
+        double searchStateValue, flightStateValue, fightStateValue;
+        byte hasRelicBinary = Unsafe.As<bool, byte>(ref hasRelic);
+
+        BotState nextState = BotState.Search;
+        float distanceToRelic = Vector2.Distance((Vector2)this.transform.position, (Vector2)targetRelic.transform.position);
+
+        float distanceToPortal = Vector2.Distance((Vector2)this.transform.position, (Vector2)targetPortal.transform.position);
+
+        searchStateValue = (1 - hasRelicBinary) * ((Math.Min((gameManager.timeSinceStartSim / (60 * 10)), 1) * 2 + (1 / (distanceToRelic + 1))) / 3);
+
+        flightStateValue = hasRelicBinary * ((Math.Min((gameManager.timeSinceStartSim / (60 * 10)), 1) * 2 + (1 / (distanceToPortal + 1))) / 3);
+
+
+
+        int currentEnemyCount = enemyCounter.GetCloseEnemyCount();
+
+        if (currentEnemyCount > 0)
+        {
+            var closestEnemy = enemyCounter.GetClosestEnemy();
+            fightStateValue = ((Math.Min(currentEnemyCount / (pData as BotData).maxValueEnemyCount, 1) + (1 / (closestEnemy.distance + 1))) / 3);
+        }
+        else
+        {
+            // não temos nenhum inimigo perto
+            // quando não temos inimigo esse calculo se aproxima de infinito , perguntar pro sor se posso deixar assim
+            fightStateValue = 0;
+        }
+
+        if (fightStateValue >= searchStateValue && fightStateValue >= flightStateValue)
+        {
+            nextState = BotState.Fight;
+        }
+        else if (flightStateValue >= searchStateValue)
+        {
+            nextState = BotState.Flight;
+        }
+
+        return nextState;
+    }
+
+
 
     protected void SearchState()
     {
@@ -246,10 +299,14 @@ public class BotController : PlayerController
         var closestEnemy = enemyCounter.GetClosestEnemy();
 
 
-       
 
-        Vector3 runToPosition = CalcRunToLocation(closestEnemy.gameObject.transform, (this.pData as BotData).runToLocationDistance);
-        agent.SetDestination(runToPosition);
+        //Now that there is delay in beetwhen states, there are siotuations that we dont have closest enemy
+        if (closestEnemy.gameObject != null)
+        {
+            Vector3 runToPosition = CalcRunToLocation(closestEnemy.gameObject.transform, (this.pData as BotData).runToLocationDistance);
+            agent.SetDestination(runToPosition);
+        }
+
 
         /*
         //OLD CODE WHEN DIDN'T HAD UTILITY LAYER
@@ -276,69 +333,78 @@ public class BotController : PlayerController
     protected void ReadyToShoot()
     {
         var closestEnemy = enemyCounter.GetClosestEnemy();
-        //Check wich bot of the current bots around me are the closest
-        float probHit = UnityEngine.Random.Range(0, 101);
-        Vector3 targetVector;
-        if (probHit <= botData.GetHitProb(botData.botExp))
-        {
-            //hit
-            Debug.Log("HIT -> ProHit: " + probHit + " cut:" + botData.GetHitProb(botData.botExp));
-           targetVector = closestEnemy.gameObject.transform.position;
 
+        //Now that there is delay in beetwhen states, there are siotuations that we dont have closest enemy
+        if (closestEnemy.gameObject != null)
+        { 
 
-        }
-        else
-        {
-            //dont hit
-            Debug.Log("MISS -> ProHit: " + probHit + " cut:" + botData.GetHitProb(botData.botExp));
-
-            float[] noiseRange = botData.GetAimNoise(botData.botExp);
-
-            float noiseX, noiseY;
-            //X positive or negative?
-            if (UnityEngine.Random.Range(0, 2) < 0)
+            //Check wich bot of the current bots around me are the closest
+            float probHit = UnityEngine.Random.Range(0, 101);
+            Vector3 targetVector;
+            if (probHit <= botData.GetHitProb(botData.botExp))
             {
-                 noiseX = UnityEngine.Random.Range(noiseRange[0], noiseRange[1]);
-                //Y positive or negative?
-                if (UnityEngine.Random.Range(0, 2) < 0)
-                {
-                     noiseY = UnityEngine.Random.Range(noiseRange[0], noiseRange[1]);
-                }
-                else 
-                {
-                     noiseY = -(UnityEngine.Random.Range(noiseRange[0], noiseRange[1]));
-                }
+                //hit
+                Debug.Log("HIT -> ProHit: " + probHit + " cut:" + botData.GetHitProb(botData.botExp));
+               targetVector = closestEnemy.gameObject.transform.position;
+
+
             }
             else
-            {   //Y positive or negative?
+            {
+                //dont hit
+                Debug.Log("MISS -> ProHit: " + probHit + " cut:" + botData.GetHitProb(botData.botExp));
 
-                 noiseX = -(UnityEngine.Random.Range(noiseRange[0], noiseRange[1]));
+                float[] noiseRange = botData.GetAimNoise(botData.botExp);
 
-                if (UnityEngine.Random.Range(0, 2) < 0)
-                {
-                     noiseY = UnityEngine.Random.Range(noiseRange[0], noiseRange[1]);
-                }
-                else
-                {
-                     noiseY = -(UnityEngine.Random.Range(noiseRange[0], noiseRange[1]));
-                }
+                float noiseX, noiseY;
+                GenerateNoise(noiseRange, out noiseX, out noiseY);
+
+                targetVector = closestEnemy.gameObject.transform.position;
+
+                targetVector = new Vector3(targetVector.x + noiseX, targetVector.y + noiseY, targetVector.z);
+
+
             }
 
 
 
-            
-            targetVector = closestEnemy.gameObject.transform.position;
 
-            targetVector = new Vector3(targetVector.x + noiseX, targetVector.y + noiseY, targetVector.z);
-
+            //new Transform targetTransform = 
+            rotator.SetTargetToLookAt(targetVector);
 
         }
+    }
 
+    protected static void GenerateNoise(float[] noiseRange, out float noiseX, out float noiseY)
+    {
+        //X positive or negative?
+        if (UnityEngine.Random.Range(0, 2) < 0)
+        {
+            noiseX = UnityEngine.Random.Range(noiseRange[0], noiseRange[1]);
+            //Y positive or negative?
+            if (UnityEngine.Random.Range(0, 2) < 0)
+            {
+                noiseY = UnityEngine.Random.Range(noiseRange[0], noiseRange[1]);
+            }
+            else
+            {
+                noiseY = -(UnityEngine.Random.Range(noiseRange[0], noiseRange[1]));
+            }
+        }
+        else
+        {   //Y positive or negative?
 
+            noiseX = -(UnityEngine.Random.Range(noiseRange[0], noiseRange[1]));
 
-
-        //new Transform targetTransform = 
-        rotator.SetTargetToLookAt(targetVector);
+            if (UnityEngine.Random.Range(0, 2) < 0)
+            {
+                noiseY = UnityEngine.Random.Range(noiseRange[0], noiseRange[1]);
+            }
+            else
+            {
+                noiseY = -(UnityEngine.Random.Range(noiseRange[0], noiseRange[1]));
+            }
+        }
     }
 
     protected void FlightState()
@@ -483,6 +549,10 @@ public class BotController : PlayerController
     }
 
 
-
+    protected void OnDisable()
+    {
+        //Kill all co routines
+        StopAllCoroutines();
+    }
 
 }
