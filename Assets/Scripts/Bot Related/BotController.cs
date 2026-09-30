@@ -16,6 +16,7 @@ public class BotController : PlayerController
     //Runtime related
     public GameObject targetRelic;
     public GameObject targetPortal;
+    public GameObject targetWithNoise;
 
     //Mov related
     [SerializeField] protected Transform targetMoveLocation;
@@ -344,7 +345,7 @@ public class BotController : PlayerController
             if (probHit <= botData.GetHitProb(botData.botExp))
             {
                 //hit
-                Debug.Log("HIT -> ProHit: " + probHit + " cut:" + botData.GetHitProb(botData.botExp));
+               //Debug.Log("HIT -> ProHit: " + probHit + " cut:" + botData.GetHitProb(botData.botExp));
                targetVector = closestEnemy.gameObject.transform.position;
 
 
@@ -352,7 +353,7 @@ public class BotController : PlayerController
             else
             {
                 //dont hit
-                Debug.Log("MISS -> ProHit: " + probHit + " cut:" + botData.GetHitProb(botData.botExp));
+                //Debug.Log("MISS -> ProHit: " + probHit + " cut:" + botData.GetHitProb(botData.botExp));
 
                 float[] noiseRange = botData.GetAimNoise(botData.botExp);
 
@@ -494,8 +495,32 @@ public class BotController : PlayerController
     protected void LiveUpdateIntermediaryGoal(Transform targetLocation)
     {
         Vector2 intermediaryGoalPosition = CalcIntermediaryGoalLocation(targetLocation, distanceToHaveInterGoal);
+        //TODO na verdade é aqui que eu tenho que colocar o noise
+
+        float probHit = UnityEngine.Random.Range(0, 101);
         
-        intermediaryGoal.transform.position = new Vector3(intermediaryGoalPosition.x, intermediaryGoalPosition.y, this.transform.position.z);
+        if (probHit <= botData.GetRightPathProb(botData.botExp))
+        {
+            //hit
+            //Debug.Log("HIT -> ProHit: " + probHit + " cut:" + botData.GetHitProb(botData.botExp));
+            intermediaryGoal.transform.position = new Vector3(intermediaryGoalPosition.x, intermediaryGoalPosition.y, this.transform.position.z);
+            
+
+        }
+        else
+        {
+            //dont hit -> add noise
+            //Debug.Log("MISS -> ProHit: " + probHit + " cut:" + botData.GetHitProb(botData.botExp));
+
+            float[] noiseRange = botData.GetPathNoise(botData.botExp);
+
+            float noiseX, noiseY;
+            GenerateNoise(noiseRange, out noiseX, out noiseY);
+
+            intermediaryGoal.transform.position = new Vector3(intermediaryGoalPosition.x + noiseX, intermediaryGoalPosition.y + noiseY, this.transform.position.z);
+
+        }
+
         SetTarget(intermediaryGoal.transform);
     }
 
@@ -506,6 +531,8 @@ public class BotController : PlayerController
 
     protected Transform UpdateTargetLocationWithRelic()
     {
+
+
         if (!hasRelic)
         {
             return targetRelic.transform;
@@ -515,6 +542,59 @@ public class BotController : PlayerController
         {
             return targetPortal.transform;
         }
+    }
+
+    protected Transform UpdateTargetLocationWithRelicWithNoise()
+    {
+        //NotUsed
+
+        //Seria aqui o sorteio de posição em volta do objetivo
+        //Check wich bot of the current bots around me are the closest
+        float probHit = UnityEngine.Random.Range(0, 101);
+        Vector3 targetVector;
+        if (probHit <= botData.GetRightPathProb(botData.botExp))
+        {
+            //hit
+            //Debug.Log("HIT -> ProHit: " + probHit + " cut:" + botData.GetHitProb(botData.botExp));
+            
+
+            if (!hasRelic)
+            {
+                return targetRelic.transform;
+
+            }
+            else
+            {
+                return targetPortal.transform;
+            }
+        }
+        else
+        {
+            //dont hit
+            //Debug.Log("MISS -> ProHit: " + probHit + " cut:" + botData.GetHitProb(botData.botExp));
+
+            float[] noiseRange = botData.GetPathNoise(botData.botExp);
+
+            float noiseX, noiseY;
+            GenerateNoise(noiseRange, out noiseX, out noiseY);
+
+
+            if (!hasRelic)
+            {
+                targetVector =  targetRelic.transform.position;
+
+            }
+            else
+            {
+                targetVector = targetRelic.transform.position;
+            }
+
+            targetVector = new Vector3(targetVector.x + noiseX, targetVector.y + noiseY, targetVector.z);
+            targetWithNoise.transform.position = targetVector;
+            return targetWithNoise.transform;
+
+        }
+
     }
 
     protected override void TakeRelic()

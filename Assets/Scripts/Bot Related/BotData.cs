@@ -18,12 +18,16 @@ public class BotData : PlayerData
     public int maxValueEnemyCount = 20;
     [Header("Experience Related")]
     public BotExperience botExp = BotExperience.Rookie;
-    // make it be just one noise and be 3 diferrent BotData -> TODO revisar com joel, talvez seja mais facil ter so um e mudar por codigo na hora do treinamento
-    [Header("Shooting Noise Related")]  
+    // make it be just one noise and be 3 diferrent BotData -> TODO revisar com joel, talvez seja mais facil ter so um e mudar por codigo na hora do treinamento 
+    //-> melhor fazer presets e sorteasr um a um no inicio da safra
+    [Header("-------Shooting Noise Related---------")]  
     public float rookieHitProb, interHitProb, advHitProb;
     public float[] rookieAimNoise, interAimNoise, advAimNoise;
-    [Header("Decision Delay Noise Related")]
+    [Header("------Decision Delay Noise Related-------")]
     public float rookieDecisionDelay, interDecisionDelay, advDecisionDelay;
+    [Header("--------Path Noise Related------------")]
+    public float rookieRightPathProb, interRightPathProb, advRightPathProb;
+    public float[] rookiePathNoise, interPathNoise, advPathNoise;
 
 
     public float[] GetAimNoise(BotExperience targetExperience)
@@ -80,6 +84,47 @@ public class BotData : PlayerData
                 break;
             default:
                 return 0;
+                break;
+        }
+    }
+
+
+    public float GetRightPathProb(BotExperience targetExperience)
+    {
+
+        switch (targetExperience)
+        {
+            case BotExperience.Rookie:
+                return rookieRightPathProb;
+                break;
+            case BotExperience.Intermiediary:
+                return interRightPathProb;
+                break;
+            case BotExperience.Advanced:
+                return advDecisionDelay;
+                break;
+            default:
+                return 0;
+                break;
+        }
+    }
+
+    public float[] GetPathNoise(BotExperience targetExperience)
+    {
+
+        switch (targetExperience)
+        {
+            case BotExperience.Rookie:
+                return rookiePathNoise;
+                break;
+            case BotExperience.Intermiediary:
+                return interPathNoise;
+                break;
+            case BotExperience.Advanced:
+                return advPathNoise;
+                break;
+            default:
+                return null;
                 break;
         }
     }
