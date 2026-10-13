@@ -49,6 +49,8 @@ public class GameManager : MonoBehaviour, ILogable
                 RunSO target = ScriptableObject.CreateInstance<RunSO>();
                 botInstance.pData.rData = target;
             }
+            Debug.Log("RunSo Data: \n Life:"+ botInstance.pData.rData.bonusHealth +"\n bPierce: "
+                + botInstance.pData.rData.bonusPierce + "\n bSpeed: "+ botInstance.pData.rData.bonusSpeed+ "\n bVision: "+ botInstance.pData.rData.bonusVision);
         }
 
     }
@@ -208,7 +210,11 @@ public class GameManager : MonoBehaviour, ILogable
         playerController.pData.rData = null; // resets run data
     }
 
-
+    protected void OnApplicationQuit()
+    {
+        //equivalant to loseGame Scenario
+        LostGame();
+    }
 }
 
 
