@@ -6,10 +6,13 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 
-/// <summary>Samples ILogable components and writes their values to a CSV file.</summary>
+/// <summary>Optionally samples ILogable components and writes their values to a CSV file.</summary>
 public class GameInstanceLogger : MonoBehaviour
 {
-    // The sampling rate can be adjusted in the Inspector. The default is ten samples per second.
+    // Logging is disabled by default. Enable this in the Inspector to save a CSV.
+    [SerializeField] private bool log = false;
+
+    // Controls how often a sample is written; the default is ten samples per second.
     [SerializeField, Min(1)] private int sampleIntervalMilliseconds = 100;
 
     // GameInstance supplies the scene components that implement ILogable.
@@ -20,6 +23,12 @@ public class GameInstanceLogger : MonoBehaviour
 
     public void BeginLogging(IReadOnlyList<ILogable> sources)
     {
+        if (!log)
+        {
+            closed = true;
+            return;
+        }
+
         // Keep the sources and create the destination folder before opening the file.
         logables = sources ?? Array.Empty<ILogable>();
         string logDirectory = Path.Combine(Application.dataPath, "Logs");
@@ -122,4 +131,7 @@ public class GameInstanceLogger : MonoBehaviour
         CloseAndSave();
     }
 }
+
+
+
 

@@ -392,11 +392,11 @@ public class BotController : PlayerController, ILogable
     protected static void GenerateNoise(float[] noiseRange, out float noiseX, out float noiseY)
     {
         //X positive or negative?
-        if (UnityEngine.Random.Range(0, 2) < 0)
+        if (UnityEngine.Random.Range(0, 2) < 1)
         {
             noiseX = UnityEngine.Random.Range(noiseRange[0], noiseRange[1]);
             //Y positive or negative?
-            if (UnityEngine.Random.Range(0, 2) < 0)
+            if (UnityEngine.Random.Range(0, 2) < 1)
             {
                 noiseY = UnityEngine.Random.Range(noiseRange[0], noiseRange[1]);
             }
@@ -410,7 +410,7 @@ public class BotController : PlayerController, ILogable
 
             noiseX = -(UnityEngine.Random.Range(noiseRange[0], noiseRange[1]));
 
-            if (UnityEngine.Random.Range(0, 2) < 0)
+            if (UnityEngine.Random.Range(0, 2) < 1)
             {
                 noiseY = UnityEngine.Random.Range(noiseRange[0], noiseRange[1]);
             }

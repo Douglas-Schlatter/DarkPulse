@@ -1081,7 +1081,7 @@ MonoBehaviour:
   instancePlayer: {fileID: 8829720896990235045}
   currentRelics: 0
   finalScore: 0
-  startPlayerData: {fileID: 11400000, guid: 94c06fd3e88854841b88739eb7c3b4f4, type: 2}
+  BasePlayerData: {fileID: 11400000, guid: 47aa726125980404c805a35da7670f76, type: 2}
   possiblePositions:
   - {fileID: 0}
   - {fileID: 0}
@@ -2279,7 +2279,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7a1b1d9420c54a7eb40d173dd8445a01, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameInstance
-  logger: {fileID: 900000002}
+  logger: {fileID: 0}
   endSimulation:
     m_PersistentCalls:
       m_Calls: []
@@ -2295,6 +2295,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7a1b1d9420c54a7eb40d173dd8445a02, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameInstanceLogger
+  log: 0
   sampleIntervalMilliseconds: 100
 --- !u!1 &910717627
 GameObject:
@@ -3792,6 +3793,51 @@ MonoBehaviour:
   m_Area: 0
   m_IgnoreFromBuild: 0
   m_AffectedAgents: ffffffff
+--- !u!1 &1710918094
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1710918095}
+  - component: {fileID: 1710918096}
+  m_Layer: 0
+  m_Name: SimulationSpeedManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1710918095
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1710918094}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 74.68861, y: -64.32587, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1710918096
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1710918094}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52e34b9463d740a1b51c9d9e0a7f42a1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpeedSimulation
+  speedMultiplier: 2
 --- !u!1 &1737233938
 GameObject:
   m_ObjectHideFlags: 0
@@ -4048,7 +4094,7 @@ SphereCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
@@ -5249,7 +5295,6 @@ GameObject:
   - component: {fileID: 8829720896990235047}
   - component: {fileID: 8829720896990235044}
   - component: {fileID: 3643466525084786795}
-  - component: {fileID: 6123723857132796150}
   - component: {fileID: 5397189346896830225}
   m_Layer: 0
   m_Name: Bot Base
@@ -5348,42 +5393,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 418fdda4542a8d94c87c89566971220d, type: 3}
---- !u!58 &6123723857132796150
-CircleCollider2D:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5710284570870349281}
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Density: 1
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_ForceSendLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ForceReceiveLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ContactCaptureLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_CallbackLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_IsTrigger: 1
-  m_UsedByEffector: 0
-  m_CompositeOperation: 0
-  m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
-  m_Radius: 0.5
 --- !u!4 &6198860643063041678
 Transform:
   m_ObjectHideFlags: 0
@@ -5633,7 +5642,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BotShooterController
   fovScript: {fileID: 1466180615}
-  pData: {fileID: 11400000, guid: c497f170e9b65e641b262326933ca17c, type: 2}
+  pData: {fileID: 11400000, guid: 8b39fc07cf1d4aa4b8094fabb0b7f881, type: 2}
   firePoint: {fileID: 1439562753811735636}
   isInFightMode: 0
   botData: {fileID: 0}
@@ -5682,3 +5691,4 @@ SceneRoots:
   - {fileID: 547004541}
   - {fileID: 319556945}
   - {fileID: 910717628}
+  - {fileID: 1710918095}

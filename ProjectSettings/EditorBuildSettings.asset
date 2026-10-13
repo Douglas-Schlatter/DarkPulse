@@ -20,6 +20,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Got Relic Scene.unity
     guid: 404bcde1089d6984c9991816764bba9c
+  - enabled: 1
+    path: Assets/Scenes/BotTraining.unity
+    guid: 2e4d7136057e08946bf65cd9f59f111f
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

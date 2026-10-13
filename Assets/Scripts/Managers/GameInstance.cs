@@ -5,8 +5,8 @@ using UnityEngine.Events;
 
 public class GameInstance : MonoBehaviour
 {
-    [SerializeField] private GameInstanceLogger logger;
-    [SerializeField] private UnityEvent endSimulation = new UnityEvent();
+    [SerializeField] protected GameInstanceLogger logger;
+    [SerializeField] protected UnityEvent endSimulation = new UnityEvent();
 
     public UnityEvent EndSimulation => endSimulation;
 

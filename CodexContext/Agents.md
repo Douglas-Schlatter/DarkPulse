@@ -25,11 +25,12 @@ Make:
 
 
 
+
 if(targetRelic != null)
 
 {
 
-&#x09;distanceToRelic = Vector2.Distance(transform.position, targetRelic.transform.position);	
+&#x09;distanceToRelic = Vector2.Distance(transform.position, targetRelic.transform.position);
 
 }
 
@@ -42,4 +43,7 @@ else
 }
 
 
+
+* Always code in english, and comments in english
+* Always follows the correct nomenclature (camel case, pastel case, snakecase, etc) when creating variables, funcionts,methods,classes,etc
 

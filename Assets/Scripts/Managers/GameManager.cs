@@ -12,7 +12,7 @@ public class GameManager : MonoBehaviour, ILogable
     [SerializeField] protected int currentRelics = 0;
     [SerializeField] protected int finalScore;
 
-    [SerializeField] PlayerData startPlayerData;
+    [SerializeField] PlayerData BasePlayerData;
 
     //Relic related
     protected MapGenerator mapGenerator;
@@ -43,7 +43,14 @@ public class GameManager : MonoBehaviour, ILogable
         if (instancePlayer is BotController botInstance)
         {
             botInstance.SetRuntimeVars(targetRelic, homePortal);
+            //If there hasnt  any runData, create one
+            if (botInstance.pData.rData == null)
+            {
+                RunSO target = ScriptableObject.CreateInstance<RunSO>();
+                botInstance.pData.rData = target;
+            }
         }
+
     }
 
     // Update is called once per frame
@@ -78,16 +85,74 @@ public class GameManager : MonoBehaviour, ILogable
         Debug.Log("Perdeu Jogo");
         FindObjectOfType<GameInstance>()?.FinishSimulation();
         ResetPlayerData();
-        SceneManager.LoadScene(0);
+        SceneManager.LoadScene(4);// reset scene
     }
 
     protected void WinGame()
     {
         Debug.Log("Ganhou Jogo");
         FindObjectOfType<GameInstance>()?.FinishSimulation();
-        SceneManager.LoadScene(3);
+
+        WeightedRandomUpgradeBot();
+
+        SceneManager.LoadScene(4); //Reload the same scene again to reset it --> maybe this changes when running ML agents
+
     }
 
+    protected void WeightedRandomUpgradeBot()
+    {
+        BotController botController = instancePlayer as BotController;
+        if (botController == null || botController.pData == null)
+        {
+            Debug.LogWarning("A bot with player data is required to apply an upgrade.");
+            return;
+        }
+
+        PlayerData playerData = botController.pData;
+        if (playerData.rData == null)
+        {
+           Debug.LogError("Missing RunDAta");
+        }
+
+        RunSO runData = playerData.rData;
+        int maximumBonus = Math.Max(
+            Math.Max(runData.bonusHealth, runData.bonusVision),
+            Math.Max(runData.bonusSpeed, runData.bonusPierce));
+
+        // Higher existing bonus counts produce lower selection weights.
+        int lifeWeight = maximumBonus + 1 - runData.bonusHealth;
+        int visionWeight = maximumBonus + 1 - runData.bonusVision;
+        int maxSpeedWeight = maximumBonus + 1 - runData.bonusSpeed;
+        int penetrationWeight = maximumBonus + 1 - runData.bonusPierce;
+        int totalWeight = lifeWeight + visionWeight + maxSpeedWeight + penetrationWeight;
+
+        int selectedWeight = UnityEngine.Random.Range(0, totalWeight+1);//not inclusive
+
+        if (selectedWeight < lifeWeight)
+        {
+            Debug.Log("Choose Life");
+            playerData.AddHealth();
+            runData.bonusHealth++;
+        }
+        else if (selectedWeight < lifeWeight + visionWeight)
+        {
+            Debug.Log("Choose ViewDistance");
+            playerData.AddAimViewDistance();
+            runData.bonusVision++;
+        }
+        else if (selectedWeight < lifeWeight + visionWeight + maxSpeedWeight)
+        {
+            Debug.Log("Choose Speed");
+            playerData.AddSpeed();
+            runData.bonusSpeed++;
+        }
+        else
+        {
+            Debug.Log("Choose Pierce");
+            playerData.AddBulletPierce();
+            runData.bonusPierce++;
+        }
+    }
     public void SpawnRandomRelic()
     {
         if (possiblePositions == null || possiblePositions.Count == 0 || relicPrefab == null)
@@ -123,25 +188,30 @@ public class GameManager : MonoBehaviour, ILogable
             return;
         }
 
-        playerController.pData.life = startPlayerData.life;
-        playerController.pData.damageCooldown = startPlayerData.damageCooldown;
-        playerController.pData.rData = startPlayerData.rData;
-        playerController.pData.speed = startPlayerData.speed;
-        playerController.pData.minSpeed = startPlayerData.minSpeed;
-        playerController.pData.maxSpeed = startPlayerData.maxSpeed;
-        playerController.pData.baseStartingAngle = startPlayerData.baseStartingAngle;
-        playerController.pData.baseFov = startPlayerData.baseFov;
-        playerController.pData.baseViewDistance = startPlayerData.baseViewDistance;
-        playerController.pData.aimAngle = startPlayerData.aimAngle;
-        playerController.pData.aimFov = startPlayerData.aimFov;
-        playerController.pData.aimViewDistance = startPlayerData.aimViewDistance;
-        playerController.pData.bulletSpeed = startPlayerData.bulletSpeed;
-        playerController.pData.bulletDamage = startPlayerData.bulletDamage;
-        playerController.pData.bulletPierce = startPlayerData.bulletPierce;
-        playerController.pData.bulletQuantity = startPlayerData.bulletQuantity;
-        playerController.pData.bulletObj = startPlayerData.bulletObj;
+        playerController.pData.life = BasePlayerData.life;
+        playerController.pData.damageCooldown = BasePlayerData.damageCooldown;
+        playerController.pData.rData = BasePlayerData.rData;
+        playerController.pData.speed = BasePlayerData.speed;
+        playerController.pData.minSpeed = BasePlayerData.minSpeed;
+        playerController.pData.maxSpeed = BasePlayerData.maxSpeed;
+        playerController.pData.baseStartingAngle = BasePlayerData.baseStartingAngle;
+        playerController.pData.baseFov = BasePlayerData.baseFov;
+        playerController.pData.baseViewDistance = BasePlayerData.baseViewDistance;
+        playerController.pData.aimAngle = BasePlayerData.aimAngle;
+        playerController.pData.aimFov = BasePlayerData.aimFov;
+        playerController.pData.aimViewDistance = BasePlayerData.aimViewDistance;
+        playerController.pData.bulletSpeed = BasePlayerData.bulletSpeed;
+        playerController.pData.bulletDamage = BasePlayerData.bulletDamage;
+        playerController.pData.bulletPierce = BasePlayerData.bulletPierce;
+        playerController.pData.bulletQuantity = BasePlayerData.bulletQuantity;
+        playerController.pData.bulletObj = BasePlayerData.bulletObj;
+        playerController.pData.rData = null; // resets run data
     }
+
+
 }
+
+
 
 
 
