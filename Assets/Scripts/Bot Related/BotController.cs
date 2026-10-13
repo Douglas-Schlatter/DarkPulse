@@ -9,9 +9,10 @@ using UnityEditor.Search;
 using UnityEngine;
 using UnityEngine.AI;
 
-public class BotController : PlayerController
+public class BotController : PlayerController, ILogable
 {
     BotData botData;
+
 
     //Runtime related
     public GameObject targetRelic;
@@ -40,6 +41,17 @@ public class BotController : PlayerController
     [SerializeField] protected CloseEnemyCounter enemyCounter; // --> preenchido no editor
     [SerializeField] protected BotShooterController botShooter; // --> preenchido no editor
     protected GameObject lastEnemy = null;
+
+    //Telemetry Variables
+
+    protected int currentEnemyCount = 0;
+    protected float distanceToRelic = -1f;
+    protected float distanceToPortal = -1f;
+    protected float distanceToClosestEnemy = -1f;
+    protected double searchStateValue = 0;
+    protected double flightStateValue = 0;
+    protected double fightStateValue = 0;
+
     protected override void Awake()
     {
         base.Awake();
@@ -185,13 +197,12 @@ public class BotController : PlayerController
     protected BotState UtililityLayerProcess()
     {
         //This is the brain of the bot
-        double searchStateValue, flightStateValue, fightStateValue;
         byte hasRelicBinary = Unsafe.As<bool, byte>(ref hasRelic);
 
         BotState nextState = BotState.Search;
-        float distanceToRelic = Vector2.Distance((Vector2)this.transform.position, (Vector2)targetRelic.transform.position);
+        distanceToRelic = Vector2.Distance((Vector2)this.transform.position, (Vector2)targetRelic.transform.position);
 
-        float distanceToPortal = Vector2.Distance((Vector2)this.transform.position, (Vector2)targetPortal.transform.position);
+        distanceToPortal = Vector2.Distance((Vector2)this.transform.position, (Vector2)targetPortal.transform.position);
 
         searchStateValue = (1 - hasRelicBinary) * ((Math.Min((gameManager.timeSinceStartSim / (60 * 10)), 1) * 2 + (1 / (distanceToRelic + 1))) / 3);
 
@@ -199,17 +210,19 @@ public class BotController : PlayerController
 
 
 
-        int currentEnemyCount = enemyCounter.GetCloseEnemyCount();
+        currentEnemyCount = enemyCounter.GetCloseEnemyCount();
 
         if (currentEnemyCount > 0)
         {
             var closestEnemy = enemyCounter.GetClosestEnemy();
+            distanceToClosestEnemy = closestEnemy.distance;
             fightStateValue = ((Math.Min(currentEnemyCount / (pData as BotData).maxValueEnemyCount, 1) + (1 / (closestEnemy.distance + 1))) / 3);
         }
         else
         {
-            // não temos nenhum inimigo perto
-            // quando não temos inimigo esse calculo se aproxima de infinito , perguntar pro sor se posso deixar assim
+            // nï¿½o temos nenhum inimigo perto
+            // quando nï¿½o temos inimigo esse calculo se aproxima de infinito , perguntar pro sor se posso deixar assim
+            distanceToClosestEnemy = -1f;
             fightStateValue = 0;
         }
 
@@ -245,7 +258,7 @@ public class BotController : PlayerController
             }
             
 
-            //Demonstração
+            //Demonstraï¿½ï¿½o
             UpdateTarget();
 
             stateInitated = true;
@@ -495,7 +508,7 @@ public class BotController : PlayerController
     protected void LiveUpdateIntermediaryGoal(Transform targetLocation)
     {
         Vector2 intermediaryGoalPosition = CalcIntermediaryGoalLocation(targetLocation, distanceToHaveInterGoal);
-        //TODO na verdade é aqui que eu tenho que colocar o noise
+        //TODO na verdade ï¿½ aqui que eu tenho que colocar o noise
 
         float probHit = UnityEngine.Random.Range(0, 101);
         
@@ -548,7 +561,7 @@ public class BotController : PlayerController
     {
         //NotUsed
 
-        //Seria aqui o sorteio de posição em volta do objetivo
+        //Seria aqui o sorteio de posiï¿½ï¿½o em volta do objetivo
         //Check wich bot of the current bots around me are the closest
         float probHit = UnityEngine.Random.Range(0, 101);
         Vector3 targetVector;
@@ -623,6 +636,22 @@ public class BotController : PlayerController
         return new Vector3(inter.x, inter.y, this.transform.position.z);
     }
 
+    public IReadOnlyDictionary<string, object> GetLoggableVariables()
+    {
+        return new Dictionary<string, object>
+        {
+            ["currentBotState"] = currentBotState,
+            ["life"] = currentLife,
+            ["distanceToClosestEnemy"] = distanceToClosestEnemy,
+            ["currentEnemyCount"] = currentEnemyCount,
+            ["hasRelic"] = hasRelic,
+            ["distanceToPortal"] = distanceToPortal,
+            ["distanceToRelic"] = distanceToRelic,
+            ["searchStateValue"] = searchStateValue,
+            ["flightStateValue"] = flightStateValue,
+            ["fightStateValue"] = fightStateValue
+        };
+    }
     public enum BotState 
     { 
         Fight,Flight,Search,Not_Started
@@ -636,3 +665,8 @@ public class BotController : PlayerController
     }
 
 }
+
+
+
+
+

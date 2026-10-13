@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Xml.Linq;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-public class GameManager : MonoBehaviour
+public class GameManager : MonoBehaviour, ILogable
 {
 
     [SerializeField]protected PlayerController instancePlayer; // depois tem que fazer a mesma estrutura de
@@ -60,6 +60,14 @@ public class GameManager : MonoBehaviour
         //Debug.Log(timeSinceStartSim);
     }
 
+    public IReadOnlyDictionary<string, object> GetLoggableVariables()
+    {
+        return new Dictionary<string, object>
+        {
+            ["timeSinceStartSim"] = timeSinceStartSim
+        };
+    }
+
     public Transform GetPlayerTransform()
     {
         return instancePlayer.transform;
@@ -68,6 +76,7 @@ public class GameManager : MonoBehaviour
     protected void LostGame()
     {
         Debug.Log("Perdeu Jogo");
+        FindObjectOfType<GameInstance>()?.FinishSimulation();
         ResetPlayerData();
         SceneManager.LoadScene(0);
     }
@@ -75,6 +84,7 @@ public class GameManager : MonoBehaviour
     protected void WinGame()
     {
         Debug.Log("Ganhou Jogo");
+        FindObjectOfType<GameInstance>()?.FinishSimulation();
         SceneManager.LoadScene(3);
     }
 
@@ -82,7 +92,7 @@ public class GameManager : MonoBehaviour
     {
         if (possiblePositions == null || possiblePositions.Count == 0 || relicPrefab == null)
         {
-            Debug.LogWarning("Preencha a lista de posições e o prefab da relíquia no Inspector.");
+            Debug.LogWarning("Preencha a lista de posiï¿½ï¿½es e o prefab da relï¿½quia no Inspector.");
             return;
         }
 
@@ -109,7 +119,7 @@ public class GameManager : MonoBehaviour
         var playerController = instancePlayer.GetComponent<PlayerController>();
         if (playerController == null)
         {
-            Debug.LogWarning("PlayerController não encontrado no instancePlayer.");
+            Debug.LogWarning("PlayerController nï¿½o encontrado no instancePlayer.");
             return;
         }
 
@@ -132,3 +142,6 @@ public class GameManager : MonoBehaviour
         playerController.pData.bulletObj = startPlayerData.bulletObj;
     }
 }
+
+
+

@@ -33,7 +33,7 @@ MonoBehaviour:
   runToLocationDistance: 1
   distanceToHaveIntermediaryPath: 10
   maxValueEnemyCount: 20
-  botExp: 2
+  botExp: 0
   rookieHitProb: 50
   interHitProb: 70
   advHitProb: 95

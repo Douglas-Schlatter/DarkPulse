@@ -1,0 +1,125 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
+using UnityEngine;
+
+/// <summary>Samples ILogable components and writes their values to a CSV file.</summary>
+public class GameInstanceLogger : MonoBehaviour
+{
+    // The sampling rate can be adjusted in the Inspector. The default is ten samples per second.
+    [SerializeField, Min(1)] private int sampleIntervalMilliseconds = 100;
+
+    // GameInstance supplies the scene components that implement ILogable.
+    private IReadOnlyList<ILogable> logables = Array.Empty<ILogable>();
+    private StreamWriter writer;
+    private float elapsedMilliseconds;
+    private bool closed;
+
+    public void BeginLogging(IReadOnlyList<ILogable> sources)
+    {
+        // Keep the sources and create the destination folder before opening the file.
+        logables = sources ?? Array.Empty<ILogable>();
+        string logDirectory = Path.Combine(Application.dataPath, "Logs");
+        Directory.CreateDirectory(logDirectory);
+
+        // Include milliseconds in the filename to reduce the chance of overwriting another run.
+        string fileName = DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss-fff", CultureInfo.InvariantCulture) + ".csv";
+        string path = Path.Combine(logDirectory, fileName);
+        writer = new StreamWriter(path, false, new UTF8Encoding(true));
+        elapsedMilliseconds = 0f;
+        closed = false;
+    }
+
+    private void Update()
+    {
+        if (writer == null || closed) return;
+
+        // Unscaled time keeps sampling active while game time is paused or slowed down.
+        elapsedMilliseconds += Time.unscaledDeltaTime * 1000f;
+        int interval = Mathf.Max(1, sampleIntervalMilliseconds);
+        if (elapsedMilliseconds < interval) return;
+
+        // Keep any time beyond this interval so small frame-time overshoots do not accumulate.
+        elapsedMilliseconds %= interval;
+        WriteSample();
+    }
+
+    private void WriteSample()
+    {
+        // Sort the column names so the CSV has a predictable order on every sample.
+        var values = new SortedDictionary<string, string>(StringComparer.Ordinal);
+        foreach (ILogable source in logables)
+        {
+            if (source == null) continue;
+
+            // Prefix variable names with their source type to prevent name collisions.
+            string sourceName = source.GetType().Name;
+            foreach (var pair in source.GetLoggableVariables())
+            {
+                values[sourceName + "." + pair.Key] = ToCsvValue(pair.Value);
+            }
+        }
+
+        if (writer == null) return;
+
+        string[] headers = values.Keys.ToArray();
+
+        // Write column names once, then write each row in that same sorted order.
+        if (writer.BaseStream.Length == 0)
+        {
+            writer.WriteLine(string.Join(",", headers.Select(EscapeCsv)));
+        }
+
+        writer.WriteLine(string.Join(",", headers.Select(key => EscapeCsv(values[key]))));
+    }
+
+    public void CloseAndSave()
+    {
+        // EndSimulation and OnDestroy may both call this method, so ignore later calls.
+        if (closed) return;
+        closed = true;
+        if (writer == null) return;
+
+        // Capture the final state before flushing buffered text and closing the file.
+        WriteSample();
+        writer.Flush();
+        writer.Dispose();
+        writer = null;
+    }
+
+    private static string ToCsvValue(object value)
+    {
+        if (value == null) return string.Empty;
+
+        // Invariant formatting keeps decimal numbers consistent across computer locales.
+        if (value is IFormattable formattable)
+        {
+            return formattable.ToString(null, CultureInfo.InvariantCulture);
+        }
+
+        return value.ToString();
+    }
+
+    private static string EscapeCsv(string value)
+    {
+        if (value == null) return string.Empty;
+
+        // CSV requires special characters to be quoted, and embedded quotes to be doubled.
+        if (value.IndexOfAny(new[] { ',', '"', '\r', '\n' }) < 0)
+        {
+            return value;
+        }
+
+        return "\"" + value.Replace("\"", "\"\"") + "\"";
+    }
+
+    private void OnDestroy()
+    {
+        // Fallback cleanup if the simulation ends without invoking EndSimulation.
+        CloseAndSave();
+    }
+}
+

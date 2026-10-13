@@ -4,7 +4,7 @@ using UnityEngine;
 using System.Collections;
 using NavMeshPlus.Components;
 
-public class SpawnManager : MonoBehaviour
+public class SpawnManager : MonoBehaviour, ILogable
 {
     //adm related
     protected GameManager gm;
@@ -14,13 +14,13 @@ public class SpawnManager : MonoBehaviour
     [SerializeField] protected NavMeshSurface enemySurface;
     //Spawn Related
     [SerializeField] protected List<GameObject> spawnLocations;
-    List<EnemyController> enemiesAlive; // se usar eventos teoricamente ainda não precisa disso
+    List<EnemyController> enemiesAlive; // se usar eventos teoricamente ainda nï¿½o precisa disso
     [SerializeField] protected int currentDifficulty = 0;
     [SerializeField] protected int targetDifficulty = 5;
     [SerializeField] protected int currentScore = 0;
 
     [SerializeField] protected GameObject baseEnemyObj; //o ideal seria ele ter uma lista de enemySo cada um deles contendo prefab e dificuldade
-                                                        // assim ele sabe o que esta espwanando e te o que precisa para spawna-lo não o inverso
+                                                        // assim ele sabe o que esta espwanando e te o que precisa para spawna-lo nï¿½o o inverso
 
 
     //wave related
@@ -105,13 +105,23 @@ public class SpawnManager : MonoBehaviour
     }
     private IEnumerator spawnWithDelay()
     {
-        //um macete pq n tava spawnando assim que começa o jogo
+        //um macete pq n tava spawnando assim que comeï¿½a o jogo
         yield return new WaitForSeconds(1);
         playerSurface.BuildNavMesh();
         enemySurface.BuildNavMesh();
         //yield return new WaitForSeconds(4);
         //SpawnWave();
     }
+    public IReadOnlyDictionary<string, object> GetLoggableVariables()
+    {
+        return new Dictionary<string, object>
+        {
+            ["currentDifficulty"] = currentDifficulty,
+            ["targetDifficulty"] = targetDifficulty,
+            ["currentScore"] = currentScore
+        };
+    }
+
     public int getScore()
     {
         return currentScore;
@@ -121,3 +131,4 @@ public class SpawnManager : MonoBehaviour
         spawnLocations.Add(targetSP);
     }
 }
+
