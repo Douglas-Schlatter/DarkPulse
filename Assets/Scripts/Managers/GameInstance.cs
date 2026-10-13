@@ -9,7 +9,6 @@ public class GameInstance : MonoBehaviour
     [SerializeField] protected UnityEvent endSimulation = new UnityEvent();
 
     public UnityEvent EndSimulation => endSimulation;
-
     private void Start()
     {
         if (logger == null) logger = GetComponent<GameInstanceLogger>();
@@ -38,4 +37,5 @@ public class GameInstance : MonoBehaviour
     {
         endSimulation.Invoke();
     }
+
 }

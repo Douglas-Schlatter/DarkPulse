@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Collections;
 using System.Xml.Linq;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 public class GameManager : MonoBehaviour, ILogable
 {
 
@@ -24,13 +24,14 @@ public class GameManager : MonoBehaviour, ILogable
     public SimpleRotateToTarget playerFollowRelic;
 
     //Time Related
-    public double timeSinceStartSim = 0f;
+    public double TimeSinceStartOfRun = 0d;
+    private Vector3 playerSpawnPosition;
+    private bool resetInProgress;
 
     protected void Awake()
     {
-        instancePlayer.OnPlayerDeath += LostGame;
-        instancePlayer.OnTakeRelic += ChangePointer;
-        instancePlayer.OnDeliverRelic += WinGame;
+        playerSpawnPosition = instancePlayer.transform.position;
+        SubscribePlayerEvents();
     }
 
     void Start()
@@ -63,17 +64,19 @@ public class GameManager : MonoBehaviour, ILogable
 
     private void FixedUpdate()
     {
-        timeSinceStartSim += Time.deltaTime;
+        if (resetInProgress) return;
+
+        TimeSinceStartOfRun += Time.deltaTime;
         //Arredondando por causa de erro numerico
-        timeSinceStartSim = Math.Round(timeSinceStartSim, 2);
-        //Debug.Log(timeSinceStartSim);
+        TimeSinceStartOfRun = Math.Round(TimeSinceStartOfRun, 2);
+        //Debug.Log(TimeSinceStartOfRun);
     }
 
     public IReadOnlyDictionary<string, object> GetLoggableVariables()
     {
         return new Dictionary<string, object>
         {
-            ["timeSinceStartSim"] = timeSinceStartSim
+            ["TimeSinceStartOfRun"] = TimeSinceStartOfRun
         };
     }
 
@@ -84,21 +87,111 @@ public class GameManager : MonoBehaviour, ILogable
 
     protected void LostGame()
     {
+        if (resetInProgress) return;
+
         Debug.Log("Perdeu Jogo");
-        FindObjectOfType<GameInstance>()?.FinishSimulation();
         ResetPlayerData();
-        SceneManager.LoadScene(4);// reset scene
+        TimeSinceStartOfRun = 0d;
+        StartCoroutine(ResetEpisode());
     }
 
     protected void WinGame()
     {
-        Debug.Log("Ganhou Jogo");
-        FindObjectOfType<GameInstance>()?.FinishSimulation();
+        if (resetInProgress) return;
 
+        Debug.Log("Ganhou Jogo");
         WeightedRandomUpgradeBot();
 
-        SceneManager.LoadScene(4); //Reload the same scene again to reset it --> maybe this changes when running ML agents
+        TimeSinceStartOfRun = 0d;
+        StartCoroutine(ResetEpisode());
 
+    }
+
+    private IEnumerator ResetEpisode()
+    {
+        resetInProgress = true;
+
+        BotController botController = instancePlayer as BotController;
+        if (botController != null)
+        {
+            botController.SetEpisodeResetting(true);
+        }
+
+        SpawnManager spawnManager = FindObjectOfType<SpawnManager>();
+        if (spawnManager != null)
+        {
+            spawnManager.PrepareForEpisodeReset();
+        }
+
+        if (instancePlayer != null)
+        {
+            instancePlayer.ResetForEpisode(playerSpawnPosition);
+        }
+
+        BulletController[] activeBullets = FindObjectsOfType<BulletController>();
+        foreach (BulletController bullet in activeBullets)
+        {
+            Destroy(bullet.gameObject);
+        }
+
+        currentRelics = 0;
+        finalScore = 0;
+        targetRelic = null;
+
+        if (mapGenerator == null)
+        {
+            mapGenerator = GameObject.Find("MapGenerator").GetComponent<MapGenerator>();
+        }
+
+        yield return StartCoroutine(mapGenerator.RegenerateMap());
+
+        targetRelic = mapGenerator.GetCurrentRelic();
+        SetRelic();
+
+        if (instancePlayer is BotController botInstance)
+        {
+            if (botInstance.pData.rData == null)
+            {
+                botInstance.pData.rData = ScriptableObject.CreateInstance<RunSO>();
+            }
+
+        }
+
+        if (spawnManager != null)
+        {
+            spawnManager.StartEpisodeAfterMapReset();
+        }
+
+        if (instancePlayer != null)
+        {
+            if (instancePlayer is BotController botPlayer)
+            {
+                botPlayer.SetRuntimeVars(targetRelic, homePortal);
+            }
+
+            instancePlayer.ResetForEpisode(playerSpawnPosition);
+        }
+
+        SubscribePlayerEvents();
+        if (botController != null)
+        {
+            botController.SetEpisodeResetting(false);
+        }
+
+        resetInProgress = false;
+    }
+
+    private void SubscribePlayerEvents()
+    {
+        if (instancePlayer == null) return;
+
+        instancePlayer.OnPlayerDeath -= LostGame;
+        instancePlayer.OnTakeRelic -= ChangePointer;
+        instancePlayer.OnDeliverRelic -= WinGame;
+
+        instancePlayer.OnPlayerDeath += LostGame;
+        instancePlayer.OnTakeRelic += ChangePointer;
+        instancePlayer.OnDeliverRelic += WinGame;
     }
 
     protected void WeightedRandomUpgradeBot()
@@ -159,7 +252,7 @@ public class GameManager : MonoBehaviour, ILogable
     {
         if (possiblePositions == null || possiblePositions.Count == 0 || relicPrefab == null)
         {
-            Debug.LogWarning("Preencha a lista de posi��es e o prefab da rel�quia no Inspector.");
+            Debug.LogWarning("Assign valid relic positions and a relic prefab in the Inspector.");
             return;
         }
 
@@ -172,8 +265,21 @@ public class GameManager : MonoBehaviour, ILogable
 
     private void SetRelic()
     {
-        playerFollowRelic.target = targetRelic.transform;
-        targetRelic.GetComponent<FollowTarget>().target = playerRelicHolder.transform;
+        if (targetRelic == null)
+        {
+            return;
+        }
+
+        if (playerFollowRelic != null)
+        {
+            playerFollowRelic.target = targetRelic.transform;
+        }
+
+        FollowTarget followTarget = targetRelic.GetComponent<FollowTarget>();
+        if (followTarget != null && playerRelicHolder != null)
+        {
+            followTarget.target = playerRelicHolder.transform;
+        }
     }
 
     public void ChangePointer()
@@ -186,7 +292,7 @@ public class GameManager : MonoBehaviour, ILogable
         var playerController = instancePlayer.GetComponent<PlayerController>();
         if (playerController == null)
         {
-            Debug.LogWarning("PlayerController n�o encontrado no instancePlayer.");
+            Debug.LogWarning("PlayerController was not found on instancePlayer.");
             return;
         }
 
@@ -212,8 +318,7 @@ public class GameManager : MonoBehaviour, ILogable
 
     protected void OnApplicationQuit()
     {
-        //equivalant to loseGame Scenario
-        LostGame();
+        FindObjectOfType<GameInstance>()?.FinishSimulation();
     }
 }
 

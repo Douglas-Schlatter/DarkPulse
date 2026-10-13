@@ -1,6 +1,7 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-//TODO revisar esse codigo que não esta spawnando a reliquia corretamente
+// TODO: Review relic spawning behavior.
 public class MapGenerator : MonoBehaviour
 {
     [Header("Target prefab")]
@@ -20,6 +21,26 @@ public class MapGenerator : MonoBehaviour
     public List<Vector2Int> validPoints;
 
     protected void Awake()
+    {
+        GenerateMap();
+    }
+
+    public IEnumerator RegenerateMap()
+    {
+        targetRelic = null;
+
+        for (int childIndex = transform.childCount - 1; childIndex >= 0; childIndex--)
+        {
+            Destroy(transform.GetChild(childIndex).gameObject);
+        }
+
+        // Allow Destroy to complete before building the replacement map.
+        yield return null;
+
+        GenerateMap();
+    }
+
+    private void GenerateMap()
     {
         if (targetPrefab == null)
         {
@@ -55,6 +76,12 @@ public class MapGenerator : MonoBehaviour
         }
 
         validPoints = GetValidMapPoints();
+        if (validPoints.Count == 0)
+        {
+            Debug.LogWarning("MapGenerator has no valid relic spawn points.");
+            return;
+        }
+
         int index = Random.Range(0, validPoints.Count);
         Vector2Int chosenPoint = validPoints[index];
         Debug.Log("Chosen Point" + chosenPoint);

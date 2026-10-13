@@ -51,6 +51,7 @@ public class BotController : PlayerController, ILogable
     protected double searchStateValue = 0;
     protected double flightStateValue = 0;
     protected double fightStateValue = 0;
+    private bool episodeResetting;
 
     protected override void Awake()
     {
@@ -99,6 +100,8 @@ public class BotController : PlayerController, ILogable
 
     override protected void Update()
     {
+        if (episodeResetting) return;
+
         HandleDamageCooldown();
 
         //OLD
@@ -167,6 +170,11 @@ public class BotController : PlayerController, ILogable
     /// </summary>
     protected IEnumerator UtilityLayerWithDelay()
     {
+        while (episodeResetting)
+        {
+            yield return null;
+        }
+
         BotState nextState = UtililityLayerProcess();
         //if searchStateValue > fligyt there is no reason to calculate it again
 
@@ -178,6 +186,8 @@ public class BotController : PlayerController, ILogable
         //If the next state is different than the previus state, set as not started
 
         yield return new WaitForSeconds(botData.GetDecisionDelay(botData.botExp));
+
+        if (episodeResetting) yield break;
 
         if (lastBotState != nextState)
         {
@@ -191,7 +201,37 @@ public class BotController : PlayerController, ILogable
 
         currentBotState = nextState;
 
-        StartCoroutine(UtilityLayerWithDelay());
+        if (!episodeResetting)
+        {
+            StartCoroutine(UtilityLayerWithDelay());
+        }
+    }
+
+    public void SetEpisodeResetting(bool resetting)
+    {
+        episodeResetting = resetting;
+
+        if (resetting)
+        {
+            StopAllCoroutines();
+            if (botShooter != null)
+            {
+                botShooter.SetIsInFightMode(false);
+            }
+
+            targetRelic = null;
+            targetPortal = null;
+            targetMoveLocation = null;
+            if (rotator != null)
+            {
+                rotator.SetTargetToLookAt((Transform)null);
+            }
+        }
+        else
+        {
+            StartCoroutine(UtilityLayerWithDelay());
+        }
+
     }
 
     protected BotState UtililityLayerProcess()
@@ -204,9 +244,9 @@ public class BotController : PlayerController, ILogable
 
         distanceToPortal = Vector2.Distance((Vector2)this.transform.position, (Vector2)targetPortal.transform.position);
 
-        searchStateValue = (1 - hasRelicBinary) * ((Math.Min((gameManager.timeSinceStartSim / (60 * 10)), 1) * 2 + (1 / (distanceToRelic + 1))) / 3);
+        searchStateValue = (1 - hasRelicBinary) * ((Math.Min((gameManager.TimeSinceStartOfRun / (60 * 10)), 1) * 2 + (1 / (distanceToRelic + 1))) / 3);
 
-        flightStateValue = hasRelicBinary * ((Math.Min((gameManager.timeSinceStartSim / (60 * 10)), 1) * 2 + (1 / (distanceToPortal + 1))) / 3);
+        flightStateValue = hasRelicBinary * ((Math.Min((gameManager.TimeSinceStartOfRun / (60 * 10)), 1) * 2 + (1 / (distanceToPortal + 1))) / 3);
 
 
 
@@ -488,6 +528,36 @@ public class BotController : PlayerController, ILogable
         this.targetPortal = targetPortal; 
         this.targetRelic = targetRelic;
         UpdateTarget();
+    }
+
+    public override void ResetForEpisode(Vector3 spawnPosition)
+    {
+        StopAllCoroutines();
+        base.ResetForEpisode(spawnPosition);
+
+        currentBotState = BotState.Search;
+        lastBotState = BotState.Not_Started;
+        stateInitated = false;
+        currentEnemyCount = 0;
+        distanceToClosestEnemy = -1f;
+        hasRelic = false;
+
+        if (botShooter != null)
+        {
+            botShooter.ResetForEpisode();
+        }
+
+        if (agent != null && agent.isOnNavMesh)
+        {
+            agent.ResetPath();
+            agent.Warp(spawnPosition);
+        }
+
+        if (targetRelic != null && targetPortal != null)
+        {
+            UpdateTarget();
+        }
+
     }
 
     public void SetTarget(Transform currentTarget)

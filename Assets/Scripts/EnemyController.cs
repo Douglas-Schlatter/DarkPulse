@@ -88,4 +88,11 @@ public class EnemyController : MonoBehaviour
         OnDeath = null;
         Destroy(this.gameObject);
     }
+
+    public void Despawn()
+    {
+        // Episode resets should not count despawned enemies as kills.
+        OnDeath = null;
+        Destroy(gameObject);
+    }
 }

@@ -167,6 +167,35 @@ public class PlayerController : MonoBehaviour
         //relicPointer.SetActive(false);
     }
 
+    public virtual void ResetForEpisode(Vector3 spawnPosition)
+    {
+        transform.position = spawnPosition;
+        currentLife = pData.life;
+        hasRelic = false;
+        canTakeDamage = true;
+        damageTimer = 0f;
+        inputVector = Vector2.zero;
+        lastInput = Vector2.zero;
+        lastVel = Vector2.zero;
+
+        if (rb != null)
+        {
+            rb.position = spawnPosition;
+            rb.linearVelocity = Vector2.zero;
+            rb.angularVelocity = 0f;
+        }
+
+        if (fovScript != null)
+        {
+            pData.SetFov(fovScript);
+        }
+
+        if (CarryRelic != null)
+        {
+            CarryRelic.SetActive(false);
+        }
+    }
+
 
     private void OnCollisionEnter2D(Collision2D collision)
     {

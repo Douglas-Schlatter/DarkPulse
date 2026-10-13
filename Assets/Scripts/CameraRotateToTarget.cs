@@ -23,6 +23,11 @@ public class RotateToTarget : MonoBehaviour
     // Update is called once per frame
     void LateUpdate()
     {
+        if (targetTransform == null || viewScript == null)
+        {
+            return;
+        }
+
         if (lookAtCursor)
         {
             LookAtCursor();
@@ -55,6 +60,10 @@ public class RotateToTarget : MonoBehaviour
 
     protected virtual void LookAtTarget()
     {
+        if (targetToLookAt == null || targetTransform == null || viewScript == null)
+        {
+            return;
+        }
 
         direction = new Vector2(targetToLookAt.position.x - targetTransform.position.x, targetToLookAt.position.y - targetTransform.position.y);
         targetTransform.up = direction;

@@ -26,6 +26,11 @@ public class BotRotateToTarget : RotateToTarget
         }
         else 
         {
+            if (targetTransform == null || viewScript == null)
+            {
+                return;
+            }
+
             direction = new Vector2(targetToLookAtVector.x - targetTransform.position.x, targetToLookAtVector.y - targetTransform.position.y);
             targetTransform.up = direction;
             viewScript.SetAimDirection(direction);

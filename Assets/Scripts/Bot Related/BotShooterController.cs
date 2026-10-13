@@ -42,6 +42,18 @@ public class BotShooterController : ShooterController
         //reset 
     }
 
+    public void ResetForEpisode()
+    {
+        isInFightMode = false;
+        aiming = false;
+        if (pData != null && fovScript != null)
+        {
+            pData.UpdateAimDownSights(fovScript, false);
+        }
+
+        nextShotTime = Time.time + 1f / Mathf.Max(currentShootRate, 0.01f);
+    }
+
 
 
 }

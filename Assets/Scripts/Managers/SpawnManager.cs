@@ -52,6 +52,34 @@ public class SpawnManager : MonoBehaviour, ILogable
         SpawnWave();
         //StartCoroutine(spawnWithDelay());
     }
+
+    public void PrepareForEpisodeReset()
+    {
+        EnemyController[] activeEnemies = FindObjectsOfType<EnemyController>();
+        foreach (EnemyController enemy in activeEnemies)
+        {
+            enemy.Despawn();
+        }
+
+        if (spawnLocations == null)
+        {
+            spawnLocations = new List<GameObject>();
+        }
+        else
+        {
+            spawnLocations.Clear();
+        }
+        currentDifficulty = 0;
+        currentScore = 0;
+        spawnTimer = 0f;
+    }
+
+    public void StartEpisodeAfterMapReset()
+    {
+        playerSurface.BuildNavMesh();
+        enemySurface.BuildNavMesh();
+        SpawnWave();
+    }
     void Update()
     {
         spawnTimer += Time.deltaTime;
@@ -128,6 +156,11 @@ public class SpawnManager : MonoBehaviour, ILogable
     }
     public void AddSpawnPoint(GameObject targetSP)
     {
+        if (spawnLocations == null)
+        {
+            spawnLocations = new List<GameObject>();
+        }
+
         spawnLocations.Add(targetSP);
     }
 }
