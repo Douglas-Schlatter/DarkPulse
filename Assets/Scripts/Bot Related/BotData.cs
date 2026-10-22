@@ -26,8 +26,10 @@ public class BotData : PlayerData
     [Header("------Decision Delay Noise Related-------")]
     public float rookieDecisionDelay, interDecisionDelay, advDecisionDelay;
     [Header("--------Path Noise Related------------")]
+    public bool useIntermediaryGoalNoise = false;
     public float rookieRightPathProb, interRightPathProb, advRightPathProb;
     public float[] rookiePathNoise, interPathNoise, advPathNoise;
+
 
 
     public float[] GetAimNoise(BotExperience targetExperience)

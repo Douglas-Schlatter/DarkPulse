@@ -581,30 +581,38 @@ public class BotController : PlayerController, ILogable
         //TODO na verdade � aqui que eu tenho que colocar o noise
 
         float probHit = UnityEngine.Random.Range(0, 101);
-        
-        if (probHit <= botData.GetRightPathProb(botData.botExp))
+        if (botData.useIntermediaryGoalNoise)
         {
-            //hit
-            //Debug.Log("HIT -> ProHit: " + probHit + " cut:" + botData.GetHitProb(botData.botExp));
+            if (probHit <= botData.GetRightPathProb(botData.botExp))
+            {
+                //hit
+                //Debug.Log("HIT -> ProHit: " + probHit + " cut:" + botData.GetHitProb(botData.botExp));
+                intermediaryGoal.transform.position = new Vector3(intermediaryGoalPosition.x, intermediaryGoalPosition.y, this.transform.position.z);
+
+
+            }
+            else
+            {
+                //dont hit -> add noise
+                //Debug.Log("MISS -> ProHit: " + probHit + " cut:" + botData.GetHitProb(botData.botExp));
+
+                float[] noiseRange = botData.GetPathNoise(botData.botExp);
+
+                float noiseX, noiseY;
+                GenerateNoise(noiseRange, out noiseX, out noiseY);
+
+                intermediaryGoal.transform.position = new Vector3(intermediaryGoalPosition.x + noiseX, intermediaryGoalPosition.y + noiseY, this.transform.position.z);
+
+            }
+
+        }
+        else 
+        {
             intermediaryGoal.transform.position = new Vector3(intermediaryGoalPosition.x, intermediaryGoalPosition.y, this.transform.position.z);
-            
-
-        }
-        else
-        {
-            //dont hit -> add noise
-            //Debug.Log("MISS -> ProHit: " + probHit + " cut:" + botData.GetHitProb(botData.botExp));
-
-            float[] noiseRange = botData.GetPathNoise(botData.botExp);
-
-            float noiseX, noiseY;
-            GenerateNoise(noiseRange, out noiseX, out noiseY);
-
-            intermediaryGoal.transform.position = new Vector3(intermediaryGoalPosition.x + noiseX, intermediaryGoalPosition.y + noiseY, this.transform.position.z);
-
         }
 
-        SetTarget(intermediaryGoal.transform);
+
+            SetTarget(intermediaryGoal.transform);
     }
 
     protected void BotConfiguration()

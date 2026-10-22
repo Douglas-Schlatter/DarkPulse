@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: baf27ef28c361da418462d99f2e806e5, type: 3}
   m_Name: BotData
   m_EditorClassIdentifier: Assembly-CSharp::BotData
-  life: 3
+  life: 4
   damageCooldown: 1
   rData: {fileID: 0}
   speed: 70
@@ -23,7 +23,7 @@ MonoBehaviour:
   baseViewDistance: 5
   aimAngle: 0
   aimFov: 45
-  aimViewDistance: 10
+  aimViewDistance: 11
   bulletSpeed: 20
   bulletDamage: 1
   bulletPierce: 1
