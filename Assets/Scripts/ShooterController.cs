@@ -4,7 +4,7 @@ public class ShooterController : MonoBehaviour
 {
     protected bool aiming = false;
 
-    [SerializeField] protected FieldOfView fovScript; // TODO mudar para um get component in scene // -> n„o da ter„o multiplos bots na scene
+    [SerializeField] protected FieldOfView fovScript; // TODO mudar para um get component in scene // -> n√£o da ter√£o multiplos bots na scene
     [SerializeField] protected PlayerData pData;
     [SerializeField] protected GameObject firePoint;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -18,14 +18,14 @@ public class ShooterController : MonoBehaviour
     // Update is called once per frame
     protected virtual void Update()
     {
-        //Bot„o direito
+        //Bot√£o direito
         if (Input.GetMouseButtonDown(1))
         {
             /*
              //OLD CODE --> change to execute in pDAta with updated same place variables]
              
             aiming = !aiming;
-            //TODO mudar para logica de eventos depois as comunicaÁıes entre scripts -> n„o da por que precisa de passagem de valor
+            //TODO mudar para logica de eventos depois as comunica√ß√µes entre scripts -> n√£o da por que precisa de passagem de valor
             if (aiming)
             {
                 fovScript.SetFov(45f);
@@ -44,7 +44,7 @@ public class ShooterController : MonoBehaviour
         }
 
 
-        //Bot„o esquerdo
+        //Bot√£o esquerdo
         if (Input.GetMouseButtonDown(0))
         {
             Shoot();
@@ -61,6 +61,13 @@ public class ShooterController : MonoBehaviour
             //Initialize bullet variables too with a script too
             //bulletScript.GetStats(pData);
             pData.StartBullet(bulletScript);
+
+            if (this is BotShooterController botShooter)
+            {
+                bulletScript.SetShooter(transform.root);
+                bulletScript.HitInfo.AddListener(botShooter.ReceiveHitInfo);
+                botShooter.RecordShotFired();
+            }
         }
         //Initialize bullet variables too with a script too
     }

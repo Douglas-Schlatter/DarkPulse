@@ -90,6 +90,13 @@ public class GameManager : MonoBehaviour, ILogable
         if (resetInProgress) return;
 
         Debug.Log("Perdeu Jogo");
+        BotShooterController botShooter = instancePlayer.GetComponent<BotShooterController>();
+        if (botShooter != null)
+        {
+            botShooter.ResetAccuracy();
+        }
+
+        FindObjectOfType<GameInstance>()?.ResetRunTelemetryAfterLoss();
         ResetPlayerData();
         TimeSinceStartOfRun = 0d;
         StartCoroutine(ResetEpisode());
@@ -101,6 +108,7 @@ public class GameManager : MonoBehaviour, ILogable
 
         Debug.Log("Ganhou Jogo");
         WeightedRandomUpgradeBot();
+        FindObjectOfType<GameInstance>()?.RecordRelicDelivered();
 
         TimeSinceStartOfRun = 0d;
         StartCoroutine(ResetEpisode());
@@ -131,7 +139,7 @@ public class GameManager : MonoBehaviour, ILogable
         BulletController[] activeBullets = FindObjectsOfType<BulletController>();
         foreach (BulletController bullet in activeBullets)
         {
-            Destroy(bullet.gameObject);
+            bullet.Cancel();
         }
 
         currentRelics = 0;

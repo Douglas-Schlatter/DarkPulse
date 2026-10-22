@@ -17,12 +17,31 @@ public class GameInstanceLogger : MonoBehaviour
 
     // GameInstance supplies the scene components that implement ILogable.
     private IReadOnlyList<ILogable> logables = Array.Empty<ILogable>();
+    private static readonly string[] SkillNames =
+    {
+        "PlayerShootAccuracy",
+        "Score",
+        "RunSurvived",
+        "RelicsPerMinute"
+    };
+
+    private static readonly string[] SkillSourceKeys =
+    {
+        "BotShooterController.currentBotAccuracy",
+        "SpawnManager.currentScore",
+        "GameInstance.RunSurvived",
+        "GameInstance.RelicsPerMinute"
+    };
+
+    public float[] Skill { get; } = new float[4];
     private StreamWriter writer;
     private float elapsedMilliseconds;
     private bool closed;
 
     public void BeginLogging(IReadOnlyList<ILogable> sources)
     {
+        logables = sources ?? Array.Empty<ILogable>();
+
         if (!log)
         {
             closed = true;
@@ -30,7 +49,6 @@ public class GameInstanceLogger : MonoBehaviour
         }
 
         // Keep the sources and create the destination folder before opening the file.
-        logables = sources ?? Array.Empty<ILogable>();
         string logDirectory = Path.Combine(Application.dataPath, "Logs");
         Directory.CreateDirectory(logDirectory);
 
@@ -44,6 +62,8 @@ public class GameInstanceLogger : MonoBehaviour
 
     private void Update()
     {
+        RefreshSkill();
+
         if (writer == null || closed) return;
 
         // Unscaled time keeps sampling active while game time is paused or slowed down.
@@ -58,18 +78,12 @@ public class GameInstanceLogger : MonoBehaviour
 
     private void WriteSample()
     {
-        // Sort the column names so the CSV has a predictable order on every sample.
-        var values = new SortedDictionary<string, string>(StringComparer.Ordinal);
-        foreach (ILogable source in logables)
-        {
-            if (source == null) continue;
+        SortedDictionary<string, string> values = CollectLoggedValues();
 
-            // Prefix variable names with their source type to prevent name collisions.
-            string sourceName = source.GetType().Name;
-            foreach (var pair in source.GetLoggableVariables())
-            {
-                values[sourceName + "." + pair.Key] = ToCsvValue(pair.Value);
-            }
+        for (int skillIndex = 0; skillIndex < Skill.Length; skillIndex++)
+        {
+            Skill[skillIndex] = ReadMetric(values, SkillSourceKeys[skillIndex]);
+            values["Skill." + SkillNames[skillIndex]] = Skill[skillIndex].ToString("R", CultureInfo.InvariantCulture);
         }
 
         if (writer == null) return;
@@ -83,6 +97,47 @@ public class GameInstanceLogger : MonoBehaviour
         }
 
         writer.WriteLine(string.Join(",", headers.Select(key => EscapeCsv(values[key]))));
+    }
+
+    private SortedDictionary<string, string> CollectLoggedValues()
+    {
+        var values = new SortedDictionary<string, string>(StringComparer.Ordinal);
+        foreach (ILogable source in logables)
+        {
+            if (source == null) continue;
+
+            string sourceName = source.GetType().Name;
+            foreach (var pair in source.GetLoggableVariables())
+            {
+                values[sourceName + "." + pair.Key] = ToCsvValue(pair.Value);
+            }
+        }
+
+        return values;
+    }
+
+    private void RefreshSkill()
+    {
+        SortedDictionary<string, string> values = CollectLoggedValues();
+        for (int skillIndex = 0; skillIndex < Skill.Length; skillIndex++)
+        {
+            Skill[skillIndex] = ReadMetric(values, SkillSourceKeys[skillIndex]);
+        }
+    }
+
+    private static float ReadMetric(SortedDictionary<string, string> values, string key)
+    {
+        if (!values.TryGetValue(key, out string value))
+        {
+            return 0f;
+        }
+
+        if (float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out float metric))
+        {
+            return metric;
+        }
+
+        return 0f;
     }
 
     public void CloseAndSave()

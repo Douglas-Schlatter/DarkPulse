@@ -9,6 +9,16 @@ public class GameInstance : MonoBehaviour
     [SerializeField] protected UnityEvent endSimulation = new UnityEvent();
 
     public UnityEvent EndSimulation => endSimulation;
+    public double RunSurvived;
+    public float RelicsPerMinute;
+    private int relicsDeliveredSinceLastLoss;
+
+    private void Update()
+    {
+        RunSurvived += Time.deltaTime;
+        UpdateRelicsPerMinute();
+    }
+
     private void Start()
     {
         if (logger == null) logger = GetComponent<GameInstanceLogger>();
@@ -36,6 +46,39 @@ public class GameInstance : MonoBehaviour
     public void FinishSimulation()
     {
         endSimulation.Invoke();
+    }
+
+    public void RecordRelicDelivered()
+    {
+        relicsDeliveredSinceLastLoss++;
+        UpdateRelicsPerMinute();
+    }
+
+    public void ResetRunTelemetryAfterLoss()
+    {
+        RunSurvived = 0d;
+        relicsDeliveredSinceLastLoss = 0;
+        RelicsPerMinute = 0f;
+    }
+
+    private void UpdateRelicsPerMinute()
+    {
+        if (RunSurvived <= 0d)
+        {
+            RelicsPerMinute = 0f;
+            return;
+        }
+
+        RelicsPerMinute = (float)(relicsDeliveredSinceLastLoss * 60d / RunSurvived);
+    }
+
+    public IReadOnlyDictionary<string, object> GetLoggableVariables()
+    {
+        return new Dictionary<string, object>
+        {
+            ["RunSurvived"] = RunSurvived,
+            ["RelicsPerMinute"] = RelicsPerMinute
+        };
     }
 
 }

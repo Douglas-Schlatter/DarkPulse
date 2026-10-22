@@ -2295,7 +2295,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7a1b1d9420c54a7eb40d173dd8445a02, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameInstanceLogger
-  log: 0
+  log: 1
   sampleIntervalMilliseconds: 100
 --- !u!1 &910717627
 GameObject:
