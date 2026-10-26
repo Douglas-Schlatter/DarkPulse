@@ -17,7 +17,7 @@ public class GameInstanceLogger : MonoBehaviour
 
     // GameInstance supplies the scene components that implement ILogable.
     private IReadOnlyList<ILogable> logables = Array.Empty<ILogable>();
-    private static readonly string[] SkillNames =
+    public static readonly string[] skillNames =
     {
         "PlayerShootAccuracy",
         "Score",
@@ -25,7 +25,7 @@ public class GameInstanceLogger : MonoBehaviour
         "RelicsPerMinute"
     };
 
-    private static readonly string[] SkillSourceKeys =
+    public static readonly string[] skillSourceKeys =
     {
         "BotShooterController.currentBotAccuracy",
         "SpawnManager.currentScore",
@@ -33,7 +33,34 @@ public class GameInstanceLogger : MonoBehaviour
         "GameInstance.RelicsPerMinute"
     };
 
-    public float[] Skill { get; } = new float[4];
+    public static readonly string[] challengeNames =
+    {
+        "EnemyCountCurrentDifficulty",
+        "DistanceToClosestEnemyToPlayer",
+        "EnemyCountCloseToPlayer",
+        "DamageOnPlayerPerMinute"
+    };
+
+    public static readonly string[] challengeSourceKeys =
+    {
+        "SpawnManager.currentDifficulty",
+        "GameInstance.DistanceToClosestEnemyToPlayer",
+        "GameInstance.EnemyCountCloseToPlayer",
+        "GameInstance.DamageOnPlayerPerMinute"
+    };
+
+    /// <summary>
+    /// Skill metrics by index: 0 PlayerShootAccuracy, 1 Score, 2 RunSurvived, 3 RelicsPerMinute.
+    /// </summary>
+    [Tooltip("PlayerShootAccuracy - 0\n Score - 1\n RunSurvived - 2\n RelicsPerMinute - 3")]
+    public float[] skill = new float[4];
+
+    /// <summary>
+    /// Challenge metrics by index: 0 EnemyCountCurrentDifficulty, 1 DistanceToClosestEnemyToPlayer,
+    /// 2 EnemyCountCloseToPlayer, 3 DamageOnPlayerPerMinute.
+    /// </summary>
+    [Tooltip("EnemyCountCurrentDifficulty -  0\n DistanceToClosestEnemyToPlayer - 1\n EnemyCountCloseToPlayer - 2\n DamageOnPlayerPerMinute - 3\n")]
+    public float[] challenge = new float[4];
     private StreamWriter writer;
     private float elapsedMilliseconds;
     private bool closed;
@@ -62,7 +89,7 @@ public class GameInstanceLogger : MonoBehaviour
 
     private void Update()
     {
-        RefreshSkill();
+        RefreshSkillAndChallenge();
 
         if (writer == null || closed) return;
 
@@ -80,10 +107,16 @@ public class GameInstanceLogger : MonoBehaviour
     {
         SortedDictionary<string, string> values = CollectLoggedValues();
 
-        for (int skillIndex = 0; skillIndex < Skill.Length; skillIndex++)
+        for (int skillIndex = 0; skillIndex < skill.Length; skillIndex++)
         {
-            Skill[skillIndex] = ReadMetric(values, SkillSourceKeys[skillIndex]);
-            values["Skill." + SkillNames[skillIndex]] = Skill[skillIndex].ToString("R", CultureInfo.InvariantCulture);
+            skill[skillIndex] = ReadMetric(values, skillSourceKeys[skillIndex]);
+            values["Skill." + skillNames[skillIndex]] = skill[skillIndex].ToString("R", CultureInfo.InvariantCulture);
+        }
+
+        for (int challengeIndex = 0; challengeIndex < challenge.Length; challengeIndex++)
+        {
+            challenge[challengeIndex] = ReadMetric(values, challengeSourceKeys[challengeIndex]);
+            values["Challenge." + challengeNames[challengeIndex]] = challenge[challengeIndex].ToString("R", CultureInfo.InvariantCulture);
         }
 
         if (writer == null) return;
@@ -116,12 +149,17 @@ public class GameInstanceLogger : MonoBehaviour
         return values;
     }
 
-    private void RefreshSkill()
+    private void RefreshSkillAndChallenge()
     {
         SortedDictionary<string, string> values = CollectLoggedValues();
-        for (int skillIndex = 0; skillIndex < Skill.Length; skillIndex++)
+        for (int skillIndex = 0; skillIndex < skill.Length; skillIndex++)
         {
-            Skill[skillIndex] = ReadMetric(values, SkillSourceKeys[skillIndex]);
+            skill[skillIndex] = ReadMetric(values, skillSourceKeys[skillIndex]);
+        }
+
+        for (int challengeIndex = 0; challengeIndex < challenge.Length; challengeIndex++)
+        {
+            challenge[challengeIndex] = ReadMetric(values, challengeSourceKeys[challengeIndex]);
         }
     }
 

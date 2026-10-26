@@ -32,7 +32,8 @@ public class PlayerController : MonoBehaviour
     [SerializeField] protected GameObject relicPointer;
 
     //Events
-    public event Action OnPlayerDeath,OnTakeRelic, OnDeliverRelic;
+    public event Action OnPlayerDeath, OnTakeRelic, OnDeliverRelic;
+    public event Action<int> OnDamageTaken;
 
     protected virtual void Awake()
     {
@@ -205,6 +206,7 @@ public class PlayerController : MonoBehaviour
                 return;
 
             --currentLife;
+            OnDamageTaken?.Invoke(1);
 
             canTakeDamage = false;
             damageTimer = 0f;

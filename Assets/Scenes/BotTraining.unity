@@ -2280,9 +2280,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameInstance
   logger: {fileID: 0}
+  closeEnemyCounter: {fileID: 0}
+  player: {fileID: 0}
   endSimulation:
     m_PersistentCalls:
       m_Calls: []
+  RunSurvived: 0
+  RelicsPerMinute: 0
+  TotalDamageTaken: 0
+  DamageOnPlayerPerMinute: 0
+  DistanceToClosestEnemyToPlayer: Infinity
+  EnemyCountCloseToPlayer: 0
 --- !u!114 &900000002
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2297,6 +2305,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameInstanceLogger
   log: 1
   sampleIntervalMilliseconds: 100
+  Skill:
+  - 0
+  - 0
+  - 0
+  - 0
+  Challenge:
+  - 0
+  - 0
+  - 0
+  - 0
 --- !u!1 &910717627
 GameObject:
   m_ObjectHideFlags: 0

@@ -108,7 +108,12 @@ public class GameManager : MonoBehaviour, ILogable
 
         Debug.Log("Ganhou Jogo");
         WeightedRandomUpgradeBot();
-        FindObjectOfType<GameInstance>()?.RecordRelicDelivered();
+        GameInstance gameInstance = FindObjectOfType<GameInstance>();
+        if (gameInstance != null)
+        {
+            gameInstance.RecordRelicDelivered();
+            gameInstance.ResetDamageTelemetryForNewRun();
+        }
 
         TimeSinceStartOfRun = 0d;
         StartCoroutine(ResetEpisode());
