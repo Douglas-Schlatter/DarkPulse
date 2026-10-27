@@ -6,7 +6,9 @@ using UnityEngine.AI;
 public class EnemyController : MonoBehaviour
 {
     //Stats related
-    [SerializeField] protected BaseEnemyData enemyData;
+    [SerializeField] public BaseEnemyData baseEnemyData; // preenchido pelo editor
+    //[SerializeField] protected BaseEnemyData runtimeEnemyData;
+
     [SerializeField] protected int currentLife;
     [SerializeField] protected float maxDistUntilSuicide;
     //Mov related
@@ -29,11 +31,10 @@ public class EnemyController : MonoBehaviour
     }
     protected void OnEnable()
     {
-        currentLife = enemyData.life;
-        maxDistUntilSuicide = enemyData.maxDistanceUntilSuicide;
 
-        if (agent == null) agent = GetComponent<NavMeshAgent>();
-        agent.speed = enemyData.speed;
+
+
+
 
     }
 
@@ -82,6 +83,15 @@ public class EnemyController : MonoBehaviour
 
     }
 
+    public void InitalizeVars()
+    {
+        currentLife = baseEnemyData.life;
+        maxDistUntilSuicide = baseEnemyData.maxDistanceUntilSuicide;
+
+        if (agent == null) agent = GetComponent<NavMeshAgent>();
+        agent.speed = baseEnemyData.speed;
+    }
+
     private void Die()
     {
         OnDeath?.Invoke();
@@ -92,6 +102,7 @@ public class EnemyController : MonoBehaviour
     public void Despawn()
     {
         // Episode resets should not count despawned enemies as kills.
+        
         OnDeath = null;
         Destroy(gameObject);
     }

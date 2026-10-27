@@ -1212,6 +1212,8 @@ MonoBehaviour:
   currentScore: 0
   baseEnemyObj: {fileID: 2968152444548859011, guid: 85919c1084616b44983fbdd50f9ed326, type: 3}
   timeBetweenWaves: 10
+  baseEnemyData: {fileID: 11400000, guid: d7ed78400603b99488e5f38268b4e914, type: 2}
+  runtimeEnemyData: {fileID: 0}
 --- !u!4 &343945176
 Transform:
   m_ObjectHideFlags: 0
@@ -2303,14 +2305,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7a1b1d9420c54a7eb40d173dd8445a02, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameInstanceLogger
-  log: 1
+  log: 0
   sampleIntervalMilliseconds: 100
-  Skill:
+  skill:
   - 0
   - 0
   - 0
   - 0
-  Challenge:
+  challenge:
   - 0
   - 0
   - 0

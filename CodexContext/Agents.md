@@ -2,7 +2,7 @@ I am currently working on my undergraduate thesis in "Using Reinforcement Learni
 
 
 
-The project you are seeing is the Unity Project that follows the structure saved in the image structure.jpg
+The project you are seeing is the Unity Project that follows the structure saved in the image structure.md
 
 
 
