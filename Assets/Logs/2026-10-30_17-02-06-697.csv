@@ -1,0 +1,15 @@
+﻿BotController.currentBotState,BotController.currentEnemyCount,BotController.distanceToClosestEnemy,BotController.distanceToPortal,BotController.distanceToRelic,BotController.fightStateValue,BotController.flightStateValue,BotController.hasRelic,BotController.life,BotController.searchStateValue,BotShooterController.currentBotAccuracy,Challenge.DamageOnPlayerPerMinute,Challenge.DistanceToClosestEnemyToPlayer,Challenge.EnemyCountCloseToPlayer,Challenge.EnemyCountCurrentDifficulty,GameInstance.DamageOnPlayerPerMinute,GameInstance.DistanceToClosestEnemyToPlayer,GameInstance.EnemyCountCloseToPlayer,GameInstance.RelicsPerMinute,GameInstance.RunSurvived,GameInstance.TotalDamageTaken,GameManager.TimeSinceStartOfRun,SimulationManager.TimeSinceStartSimulation,Skill.PlayerShootAccuracy,Skill.RelicsPerMinute,Skill.RunSurvived,Skill.Score,SpawnManager.currentDifficulty,SpawnManager.currentScore,SpawnManager.targetDifficulty
+Search,0,-1,5.313398,207.8329,0,0,False,3,0.00159617214849116,0,0,Infinity,0,0,0,Infinity,0,0,0,0,0.02,0,0,0,0,0,0,0,15
+Search,0,-1,5.313398,207.8329,0,0,False,3,0.00159617214849116,0,0,Infinity,0,0,0,Infinity,0,0,0,0,0.04,0.02,0,0,0,0,0,0,15
+Search,0,-1,5.313398,207.8329,0,0,False,3,0.00159617214849116,0,0,Infinity,0,0,0,Infinity,0,0,0,0,0.2,0.04,0,0,0,0,0,0,15
+Search,0,-1,5.313398,207.8329,0,0,False,3,0.00159617214849116,0,0,Infinity,0,0,0,Infinity,0,0,0,0,0.28,0.27,0,0,0,0,0,0,15
+Search,0,-1,5.120862,207.0066,0,0,False,3,0.00191362407522728,0,0,Infinity,0,0,0,Infinity,0,0,0,0,0.38,0.38,0,0,0,0,0,0,15
+Search,0,-1,5.120862,207.0066,0,0,False,3,0.00191362407522728,0,0,Infinity,0,0,0,Infinity,0,0,0,0,0.5,0.48,0,0,0,0,0,0,15
+Search,0,-1,5.207164,205.1268,0,0,False,3,0.00221712721702636,0,0,Infinity,0,0,0,Infinity,0,0,0,0,0.58,0.57,0,0,0,0,0,0,15
+Search,0,-1,5.207164,205.1268,0,0,False,3,0.00221712721702636,0,0,Infinity,0,0,0,Infinity,0,0,0,0,0.68,0.66,0,0,0,0,0,0,15
+Search,0,-1,5.207164,205.1268,0,0,False,3,0.00221712721702636,0,0,Infinity,0,0,0,Infinity,0,0,0,0,0.76,0.74,0,0,0,0,0,0,15
+Search,0,-1,5.26792,203.1261,0,0,False,3,0.00252186654575482,0,0,Infinity,0,0,0,Infinity,0,0,0,0,0.88,0.84,0,0,0,0,0,0,15
+Search,0,-1,5.26792,203.1261,0,0,False,3,0.00252186654575482,0,0,Infinity,0,0,0,Infinity,0,0,0,0,0.96,0.94,0,0,0,0,0,0,15
+Search,0,-1,5.26792,203.1261,0,0,False,3,0.00252186654575482,0,0,Infinity,0,0,0,Infinity,0,0,0,0,1.08,1.02,0,0,0,0,0,0,15
+Search,0,-1,6.150603,200.7621,0,0,False,3,0.00285211111798482,0,0,Infinity,0,0,0,Infinity,0,0,0,0,1.42,1.08,0,0,0,0,0,0,15
+Search,0,-1,7.911483,198.0987,0,0,False,3,0.00325198920199712,0,0,Infinity,0,0,0,Infinity,0,0,0,0,1.42,1.41,0,0,0,0,0,0,15

@@ -24,7 +24,7 @@ behaviors:
 
     max_steps: 500000
     time_horizon: 64
-    summary_freq: 1000
+    summary_freq: 1
     keep_checkpoints: 5
     threaded: false
 
