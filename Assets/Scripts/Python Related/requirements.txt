@@ -1,0 +1,8 @@
+# ML-Agents Release 17 pairing for the Unity 2.x C# SDK.
+mlagents==0.26.0
+mlagents-envs==0.26.0
+
+# Keep transitive dependencies compatible with the Release 17 trainer code.
+cattrs==1.5.0
+protobuf==3.20.3
+setuptools<82

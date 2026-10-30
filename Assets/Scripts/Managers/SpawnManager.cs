@@ -55,13 +55,20 @@ public class SpawnManager : MonoBehaviour, ILogable
     {
         playerSurface.BuildNavMesh();
         enemySurface.BuildNavMesh();
-        SpawnWave();
+
         if (runtimeEnemyData == null)
         {
-            BaseEnemyData target = ScriptableObject.CreateInstance<BaseEnemyData>();
-            runtimeEnemyData = target;
-
+            if (baseEnemyData != null)
+            {
+                runtimeEnemyData = Instantiate(baseEnemyData);
+            }
+            else
+            {
+                runtimeEnemyData = ScriptableObject.CreateInstance<BaseEnemyData>();
+            }
         }
+
+        SpawnWave();
         //StartCoroutine(spawnWithDelay());
     }
 
@@ -181,45 +188,27 @@ public class SpawnManager : MonoBehaviour, ILogable
         spawnLocations.Add(targetSP);
     }
 
+    //revisar esse clamp
     public void UpdateTargetDifficulty(int targetDelta)
     {
-        if ((targetDifficulty + targetDelta) < 0)
-        {
-            Debug.LogWarning("AID is trying to set target difficulty below zero.");
-        }
-        else
-        {
-            targetDifficulty += targetDelta;
-        }
+        targetDifficulty = Mathf.Clamp(targetDifficulty + targetDelta, 0, 50);
     }
 
     public void UpdateWaveInterval(float targetDelta)
     {
-        if ((timeBetweenWaves + targetDelta) < 0f)
-        {
-            Debug.LogWarning("AID is trying to set the wave interval below zero.");
-        }
-        else
-        {
-            timeBetweenWaves += targetDelta;
-        }
+        timeBetweenWaves = Mathf.Clamp(timeBetweenWaves + targetDelta, 5f, 120f);
     }
 
     public void UpdateEnemyHealth(int targetDelta)
     {
-            //aid capture event
-
-        if ((runtimeEnemyData.life + targetDelta) < 0)
+        if (runtimeEnemyData == null)
         {
-            Debug.LogWarning("AID is trying to set enemy health below zero.");
+            Debug.LogWarning("Cannot change enemy health because runtime enemy data is missing.", this);
+            return;
         }
-        else
-        {
 
-            runtimeEnemyData.life += targetDelta;
-        }
-     }
-
+        runtimeEnemyData.life = Mathf.Clamp(runtimeEnemyData.life + targetDelta, 1, 20);
+    }
 
 
 }

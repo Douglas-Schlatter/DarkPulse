@@ -1,0 +1,5 @@
+# Experimental DirectML trainer environment for native Windows AMD GPUs.
+# ML-Agents 1.1.0 is selected for its newer PyTorch support; this intentionally
+# does not preserve the project's Unity ML-Agents 2.0.2 communication pairing.
+mlagents==1.1.0
+torch-directml==0.2.5.dev240914

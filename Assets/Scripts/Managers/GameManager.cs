@@ -97,6 +97,12 @@ public class GameManager : MonoBehaviour, ILogable
         }
 
         FindObjectOfType<GameInstance>()?.ResetRunTelemetryAfterLoss();
+        AIDirectorAgent directorAgent = FindObjectOfType<AIDirectorAgent>();
+        if (directorAgent != null)
+        {
+            directorAgent.EndEpisode();
+        }
+
         ResetPlayerData();
         TimeSinceStartOfRun = 0d;
         StartCoroutine(ResetEpisode());
