@@ -58,7 +58,9 @@ public class AIDirectorAgent : Agent
             return;
         }
 
-        //pedir pra ele explicar isso aqui
+        //pedir pra ele explicar isso aqui 
+        //Vector sensor é o que o ML Agent ve de input nele
+        //Acabei de perceber que o que ele ve nao necessariamente precisa fazer parte da função de recompensa mas acho que ja to fazendo isso
         sensor.AddObservation(Normalize(skill[0]));
         sensor.AddObservation(Normalize(skill[1] / 100f));
         sensor.AddObservation(Normalize(skill[2] / 10f));
@@ -88,6 +90,7 @@ public class AIDirectorAgent : Agent
         {
             return;
         }
+        //Revisar como ele esta agindo na resposta aqui
 
         int difficultyAction = Mathf.Clamp(actions.DiscreteActions[0], 0, 2);
         int waveIntervalAction = Mathf.Clamp(actions.DiscreteActions[1], 0, 2);
