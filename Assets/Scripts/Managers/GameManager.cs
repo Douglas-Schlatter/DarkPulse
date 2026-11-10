@@ -105,7 +105,7 @@ public class GameManager : MonoBehaviour, ILogable
 
         ResetPlayerData();
         TimeSinceStartOfRun = 0d;
-        StartCoroutine(ResetEpisode());
+        StartCoroutine(ResetEpisode(botWon: false));
     }
 
     protected void WinGame()
@@ -122,11 +122,11 @@ public class GameManager : MonoBehaviour, ILogable
         }
 
         TimeSinceStartOfRun = 0d;
-        StartCoroutine(ResetEpisode());
+        StartCoroutine(ResetEpisode(botWon: instancePlayer is BotController));
 
     }
 
-    private IEnumerator ResetEpisode()
+    private IEnumerator ResetEpisode(bool botWon)
     {
         resetInProgress = true;
 
@@ -139,7 +139,7 @@ public class GameManager : MonoBehaviour, ILogable
         SpawnManager spawnManager = FindObjectOfType<SpawnManager>();
         if (spawnManager != null)
         {
-            spawnManager.PrepareForEpisodeReset();
+            spawnManager.PrepareForEpisodeReset(preserveRunProgress: botWon, resetEnemyDataToBase: instancePlayer is BotController && !botWon);
         }
 
         if (instancePlayer != null)

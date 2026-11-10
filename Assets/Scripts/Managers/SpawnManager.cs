@@ -72,7 +72,10 @@ public class SpawnManager : MonoBehaviour, ILogable
         //StartCoroutine(spawnWithDelay());
     }
 
-    public void PrepareForEpisodeReset()
+    /// <summary>
+    /// Clears active enemies for the next run and applies the requested run-progress resets.
+    /// </summary>
+    public void PrepareForEpisodeReset(bool preserveRunProgress, bool resetEnemyDataToBase)
     {
         EnemyController[] activeEnemies = FindObjectsOfType<EnemyController>();
         //OnChangeEnemyHealth = null; // clears event
@@ -91,8 +94,30 @@ public class SpawnManager : MonoBehaviour, ILogable
             spawnLocations.Clear();
         }
         currentDifficulty = 0;
-        currentScore = 0;
+        if (!preserveRunProgress)
+        {
+            currentScore = 0;
+        }
+
+        if (resetEnemyDataToBase)
+        {
+            ResetRuntimeEnemyDataToBase();
+        }
+
         spawnTimer = 0f;
+    }
+
+    private void ResetRuntimeEnemyDataToBase()
+    {
+        if (baseEnemyData == null || runtimeEnemyData == null)
+        {
+            Debug.LogWarning("Cannot reset runtime enemy data because base or runtime enemy data is missing.", this);
+            return;
+        }
+
+        runtimeEnemyData.life = baseEnemyData.life;
+        runtimeEnemyData.speed = baseEnemyData.speed;
+        runtimeEnemyData.maxDistanceUntilSuicide = baseEnemyData.maxDistanceUntilSuicide;
     }
 
     public void StartEpisodeAfterMapReset()
