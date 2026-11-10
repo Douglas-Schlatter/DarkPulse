@@ -104,6 +104,11 @@ public class GameManager : MonoBehaviour, ILogable
         }
 
         ResetPlayerData();
+        if (instancePlayer is BotController botPlayer)
+        {
+            botPlayer.SelectExperienceForNewRun();
+        }
+
         TimeSinceStartOfRun = 0d;
         StartCoroutine(ResetEpisode(botWon: false));
     }

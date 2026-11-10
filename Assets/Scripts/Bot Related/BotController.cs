@@ -13,6 +13,9 @@ public class BotController : PlayerController, ILogable
 {
     BotData botData;
 
+    [SerializeField] private bool randomStartRunExp = true;
+    [SerializeField] private BotData.BotExperience currentBotExp;
+
 
     //Runtime related
     public GameObject targetRelic;
@@ -62,6 +65,7 @@ public class BotController : PlayerController, ILogable
     protected void Start()
     {
         botData = pData as BotData;
+        SelectExperienceForNewRun();
         botShooter = GetComponent<BotShooterController>();
         botShooter.botData = (BotData)this.pData;
         agent = GetComponent<NavMeshAgent>();
@@ -185,7 +189,7 @@ public class BotController : PlayerController, ILogable
 
         //If the next state is different than the previus state, set as not started
 
-        yield return new WaitForSeconds(botData.GetDecisionDelay(botData.botExp));
+        yield return new WaitForSeconds(botData.GetDecisionDelay(currentBotExp));
 
         if (episodeResetting) yield break;
 
@@ -232,6 +236,33 @@ public class BotController : PlayerController, ILogable
             StartCoroutine(UtilityLayerWithDelay());
         }
 
+    }
+
+    /// <summary>
+    /// Selects the experience used for a new run, or restores the configured BotData experience.
+    /// </summary>
+    public void SelectExperienceForNewRun()
+    {
+        if (botData == null)
+        {
+            botData = pData as BotData;
+        }
+
+        if (botData == null)
+        {
+            Debug.LogWarning("Cannot select bot experience because BotData is missing.", this);
+            return;
+        }
+
+        if (randomStartRunExp)
+        {
+            int experienceCount = Enum.GetValues(typeof(BotData.BotExperience)).Length;
+            currentBotExp = (BotData.BotExperience)UnityEngine.Random.Range(0, experienceCount);
+        }
+        else
+        {
+            currentBotExp = botData.botExp;
+        }
     }
 
     protected BotState UtililityLayerProcess()
@@ -395,10 +426,10 @@ public class BotController : PlayerController, ILogable
             //Check wich bot of the current bots around me are the closest
             float probHit = UnityEngine.Random.Range(0, 101);
             Vector3 targetVector;
-            if (probHit <= botData.GetHitProb(botData.botExp))
+            if (probHit <= botData.GetHitProb(currentBotExp))
             {
                 //hit
-               //Debug.Log("HIT -> ProHit: " + probHit + " cut:" + botData.GetHitProb(botData.botExp));
+               //Debug.Log("HIT -> ProHit: " + probHit + " cut:" + botData.GetHitProb(currentBotExp));
                targetVector = closestEnemy.gameObject.transform.position;
 
 
@@ -406,9 +437,9 @@ public class BotController : PlayerController, ILogable
             else
             {
                 //dont hit
-                //Debug.Log("MISS -> ProHit: " + probHit + " cut:" + botData.GetHitProb(botData.botExp));
+                //Debug.Log("MISS -> ProHit: " + probHit + " cut:" + botData.GetHitProb(currentBotExp));
 
-                float[] noiseRange = botData.GetAimNoise(botData.botExp);
+                float[] noiseRange = botData.GetAimNoise(currentBotExp);
 
                 float noiseX, noiseY;
                 GenerateNoise(noiseRange, out noiseX, out noiseY);
@@ -583,10 +614,10 @@ public class BotController : PlayerController, ILogable
         float probHit = UnityEngine.Random.Range(0, 101);
         if (botData.useIntermediaryGoalNoise)
         {
-            if (probHit <= botData.GetRightPathProb(botData.botExp))
+            if (probHit <= botData.GetRightPathProb(currentBotExp))
             {
                 //hit
-                //Debug.Log("HIT -> ProHit: " + probHit + " cut:" + botData.GetHitProb(botData.botExp));
+                //Debug.Log("HIT -> ProHit: " + probHit + " cut:" + botData.GetHitProb(currentBotExp));
                 intermediaryGoal.transform.position = new Vector3(intermediaryGoalPosition.x, intermediaryGoalPosition.y, this.transform.position.z);
 
 
@@ -594,9 +625,9 @@ public class BotController : PlayerController, ILogable
             else
             {
                 //dont hit -> add noise
-                //Debug.Log("MISS -> ProHit: " + probHit + " cut:" + botData.GetHitProb(botData.botExp));
+                //Debug.Log("MISS -> ProHit: " + probHit + " cut:" + botData.GetHitProb(currentBotExp));
 
-                float[] noiseRange = botData.GetPathNoise(botData.botExp);
+                float[] noiseRange = botData.GetPathNoise(currentBotExp);
 
                 float noiseX, noiseY;
                 GenerateNoise(noiseRange, out noiseX, out noiseY);
@@ -643,10 +674,10 @@ public class BotController : PlayerController, ILogable
         //Check wich bot of the current bots around me are the closest
         float probHit = UnityEngine.Random.Range(0, 101);
         Vector3 targetVector;
-        if (probHit <= botData.GetRightPathProb(botData.botExp))
+        if (probHit <= botData.GetRightPathProb(currentBotExp))
         {
             //hit
-            //Debug.Log("HIT -> ProHit: " + probHit + " cut:" + botData.GetHitProb(botData.botExp));
+            //Debug.Log("HIT -> ProHit: " + probHit + " cut:" + botData.GetHitProb(currentBotExp));
             
 
             if (!hasRelic)
@@ -662,9 +693,9 @@ public class BotController : PlayerController, ILogable
         else
         {
             //dont hit
-            //Debug.Log("MISS -> ProHit: " + probHit + " cut:" + botData.GetHitProb(botData.botExp));
+            //Debug.Log("MISS -> ProHit: " + probHit + " cut:" + botData.GetHitProb(currentBotExp));
 
-            float[] noiseRange = botData.GetPathNoise(botData.botExp);
+            float[] noiseRange = botData.GetPathNoise(currentBotExp);
 
             float noiseX, noiseY;
             GenerateNoise(noiseRange, out noiseX, out noiseY);

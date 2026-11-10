@@ -5730,6 +5730,8 @@ MonoBehaviour:
   hasRelic: 0
   CarryRelic: {fileID: 0}
   relicPointer: {fileID: 6664663867246416645}
+  randomStartRunExp: 1
+  currentBotExp: 0
   targetRelic: {fileID: 0}
   targetPortal: {fileID: 0}
   targetWithNoise: {fileID: 910717627}
@@ -5756,9 +5758,9 @@ NavMeshAgent:
   m_AgentTypeID: 0
   m_Radius: 0.49999997
   m_Speed: 3.5
-  m_Acceleration: 8
+  m_Acceleration: 15
   avoidancePriority: 50
-  m_AngularSpeed: 120
+  m_AngularSpeed: 140
   m_StoppingDistance: 0
   m_AutoTraverseOffMeshLink: 1
   m_AutoBraking: 1
