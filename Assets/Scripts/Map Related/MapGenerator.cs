@@ -84,7 +84,7 @@ public class MapGenerator : MonoBehaviour
 
         int index = Random.Range(0, validPoints.Count);
         Vector2Int chosenPoint = validPoints[index];
-        Debug.Log("Chosen Point" + chosenPoint);
+        //Debug.Log("Chosen Point" + chosenPoint);
         //float halfX = (xCount - 1) / 2f;
         //float halfY = (yCount - 1) / 2f;
 

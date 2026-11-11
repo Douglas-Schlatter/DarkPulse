@@ -79,11 +79,16 @@ public class AIDirectorAgent : Agent
             ? UnityEngine.Random.Range(waveMinHundredths, waveMaxHundredths + 1)
             : Mathf.RoundToInt((waveMin + waveMax) * 50f);
 
+        int targetDifficulty = UnityEngine.Random.Range(targetMin, targetMax + 1);
+        float timeBetweenWaves = waveHundredths / 100f;
+        int enemyLife = UnityEngine.Random.Range(lifeMin, lifeMax + 1);
+
+        Debug.Log($"AID episode-start values: TargetDifficulty={targetDifficulty}, TimeBetweenWaves={timeBetweenWaves:F2}, EnemyLife={enemyLife}.", this);
         aidListener.ReceiveAlteration(new float[]
         {
-            UnityEngine.Random.Range(targetMin, targetMax + 1),
-            waveHundredths / 100f,
-            UnityEngine.Random.Range(lifeMin, lifeMax + 1)
+            targetDifficulty,
+            timeBetweenWaves,
+            enemyLife
         });
     }
 
@@ -117,19 +122,24 @@ public class AIDirectorAgent : Agent
     /// <summary>Computes the balance reward and applies the selected director adjustments.</summary>
     public override void OnActionReceived(ActionBuffers actions)
     {
+        float reward;
         if (TryGetTelemetry(out float[] skill, out float[] challenge))
         {
             float skillScore = CalculateSkill(skill);
             float challengeScore = CalculateChallenge(challenge);
-            SetReward(-Mathf.Abs(challengeScore - skillScore));
+            reward = -Mathf.Abs(challengeScore - skillScore);
         }
         else
         {
-            SetReward(0f);
+            reward = 0f;
         }
+        SetReward(reward);
+        Debug.Log($"AID reward calculated: {reward:F4}.", this);
 
-        if (aidListener == null || actions.ContinuousActions.Length < 3)
+        var continuousActions = actions.ContinuousActions;
+        if (continuousActions.Length < 3)
         {
+            Debug.Log($"AID actions received: {continuousActions.Length} continuous action(s); fewer than 3, so no values were converted.", this);
             return;
         }
 
@@ -143,6 +153,16 @@ public class AIDirectorAgent : Agent
             Mathf.Round(Mathf.Lerp(minTimeBetweenWaves, maxTimeBetweenWaves, timeBetweenWavesPercentage) * 100f) / 100f, // Round the wave interval to two decimal places (.00 precision).
             Mathf.FloorToInt(Mathf.Lerp(minRuntimeEnemyLife, maxRuntimeEnemyLife, enemyHealthPercentage))
         };
+
+        Debug.Log(
+            $"AID actions received: raw=[{continuousActions[0]:F4}, {continuousActions[1]:F4}, {continuousActions[2]:F4}], " +
+            $"converted=[TargetDifficulty={(int)alterations[0]}, TimeBetweenWaves={alterations[1]:F2}, EnemyLife={(int)alterations[2]}].",
+            this);
+
+        if (aidListener == null)
+        {
+            return;
+        }
 
         aidListener.ReceiveAlteration(alterations);
     }

@@ -66,6 +66,7 @@ public class BotController : PlayerController, ILogable
     {
         botData = pData as BotData;
         SelectExperienceForNewRun();
+        LogEpisodeExperience();
         botShooter = GetComponent<BotShooterController>();
         botShooter.botData = (BotData)this.pData;
         agent = GetComponent<NavMeshAgent>();
@@ -263,6 +264,12 @@ public class BotController : PlayerController, ILogable
         {
             currentBotExp = botData.botExp;
         }
+
+    }
+
+    public void LogEpisodeExperience()
+    {
+        Debug.Log($"New bot episode started with experience: {currentBotExp}.", this);
     }
 
     protected BotState UtililityLayerProcess()

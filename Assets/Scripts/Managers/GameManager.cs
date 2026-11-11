@@ -89,6 +89,7 @@ public class GameManager : MonoBehaviour, ILogable
     {
         if (resetInProgress) return;
 
+        Debug.Log("PlayerBot lost the run.", instancePlayer);
         Debug.Log("Perdeu Jogo");
         BotShooterController botShooter = instancePlayer.GetComponent<BotShooterController>();
         if (botShooter != null)
@@ -117,6 +118,7 @@ public class GameManager : MonoBehaviour, ILogable
     {
         if (resetInProgress) return;
 
+        Debug.Log("PlayerBot won the run.", instancePlayer);
         Debug.Log("Ganhou Jogo");
         WeightedRandomUpgradeBot();
         GameInstance gameInstance = FindObjectOfType<GameInstance>();
@@ -204,6 +206,10 @@ public class GameManager : MonoBehaviour, ILogable
         SubscribePlayerEvents();
         if (botController != null)
         {
+            if (!botWon)
+            {
+                botController.LogEpisodeExperience();
+            }
             botController.SetEpisodeResetting(false);
         }
 
