@@ -6,6 +6,73 @@ import mlagents.torch_utils as mlagents_torch_package
 
 from mlagents.trainers import learn
 from mlagents.torch_utils import torch as mlagents_torch
+from mlagents.trainers.torch_entities.distributions import GaussianDistribution
+from mlagents.trainers.torch_entities.layers import Initialization, linear_layer
+from mlagents.trainers.policy.torch_policy import TorchPolicy
+
+
+_original_torch_policy_init = TorchPolicy.__init__
+
+
+def _initialize_gaussian_distribution_on_directml(
+    self,
+    hidden_size: int,
+    num_outputs: int,
+    conditional_sigma: bool = False,
+    tanh_squash: bool = False,
+) -> None:
+    """Create the Gaussian distribution's parameters directly on DirectML."""
+    device = torch_directml.device()
+    torch.nn.Module.__init__(self)
+    self.conditional_sigma = conditional_sigma
+    self.mu = linear_layer(
+        hidden_size,
+        num_outputs,
+        kernel_init=Initialization.KaimingHeNormal,
+        kernel_gain=0.2,
+        bias_init=Initialization.Zero,
+    )
+    self.tanh_squash = tanh_squash
+
+    if conditional_sigma:
+        self.log_sigma = linear_layer(
+            hidden_size,
+            num_outputs,
+            kernel_init=Initialization.KaimingHeNormal,
+            kernel_gain=0.2,
+            bias_init=Initialization.Zero,
+        )
+    else:
+        self.log_sigma = torch.nn.Parameter(
+            torch.zeros(1, num_outputs, dtype=torch.float32, device=device)
+        )
+        if self.log_sigma.device != device:
+            raise RuntimeError(
+                "Gaussian log_sigma was not created on the DirectML device: "
+                f"expected {device}, got {self.log_sigma.device}"
+            )
+        print(f"[DirectML] Gaussian log_sigma device: {self.log_sigma.device}")
+
+
+def _initialize_torch_policy_on_directml(self, *args, **kwargs) -> None:
+    """Place and verify the complete actor before the optimizer is constructed."""
+    _original_torch_policy_init(self, *args, **kwargs)
+    device = torch_directml.device()
+    self.actor.to(device)
+
+    misplaced = [
+        f"{name}={parameter.device}"
+        for name, parameter in self.actor.named_parameters()
+        if parameter.device != device
+    ]
+    print(f"[DirectML] Actor input target device: {device}")
+    for name, parameter in self.actor.named_parameters():
+        print(f"[DirectML] Actor parameter {name}: {parameter.device}")
+    if misplaced:
+        raise RuntimeError(
+            "Actor parameters are not all on the DirectML device: "
+            + ", ".join(misplaced)
+        )
 
 
 def configure_directml() -> None:
@@ -28,6 +95,8 @@ def configure_directml() -> None:
 
     mlagents_torch.set_torch_config = set_torch_config
     mlagents_torch_package.set_torch_config = set_torch_config
+    GaussianDistribution.__init__ = _initialize_gaussian_distribution_on_directml
+    TorchPolicy.__init__ = _initialize_torch_policy_on_directml
     device_name = torch_directml.device_name(0).rstrip("\0")
     print(f"[DirectML] Training device: {device_name}")
 

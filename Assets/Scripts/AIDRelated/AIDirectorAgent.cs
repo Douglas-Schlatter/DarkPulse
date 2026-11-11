@@ -9,6 +9,18 @@ public class AIDirectorAgent : Agent
     [SerializeField] private AIDListener aidListener;
     [SerializeField, Min(0.1f)] private float decisionIntervalSeconds = 5f;
 
+    [Header("Target difficulty range")]
+    [SerializeField] private int minTargetDifficulty = 1;
+    [SerializeField] private int maxTargetDifficulty = 35;
+
+    [Header("Wave interval range")]
+    [SerializeField] private float minTimeBetweenWaves = 2f;
+    [SerializeField] private float maxTimeBetweenWaves = 90f;
+
+    [Header("Runtime enemy life range")]
+    [SerializeField] private int minRuntimeEnemyLife = 1;
+    [SerializeField] private int maxRuntimeEnemyLife = 10;
+
     [Header("Skill weights")]
     [SerializeField] private float skillAccuracyWeight = 1f;
     [SerializeField] private float skillScoreWeight = 1f;
@@ -45,6 +57,36 @@ public class AIDirectorAgent : Agent
         InvokeRepeating(nameof(RequestDirectorDecision), decisionInterval, decisionInterval);
     }
 
+    /// <summary>Randomizes the director-controlled values at the start of a new simulation episode.</summary>
+    public void RandomizeInitialValues()
+    {
+        if (aidListener == null)
+        {
+            Debug.LogWarning("Cannot randomize AID values because AIDListener is missing.", this);
+            return;
+        }
+
+        int targetMin = Mathf.Min(minTargetDifficulty, maxTargetDifficulty);
+        int targetMax = Mathf.Max(minTargetDifficulty, maxTargetDifficulty);
+        int lifeMin = Mathf.Min(minRuntimeEnemyLife, maxRuntimeEnemyLife);
+        int lifeMax = Mathf.Max(minRuntimeEnemyLife, maxRuntimeEnemyLife);
+
+        float waveMin = Mathf.Min(minTimeBetweenWaves, maxTimeBetweenWaves);
+        float waveMax = Mathf.Max(minTimeBetweenWaves, maxTimeBetweenWaves);
+        int waveMinHundredths = Mathf.CeilToInt(waveMin * 100f);
+        int waveMaxHundredths = Mathf.FloorToInt(waveMax * 100f);
+        int waveHundredths = waveMaxHundredths >= waveMinHundredths
+            ? UnityEngine.Random.Range(waveMinHundredths, waveMaxHundredths + 1)
+            : Mathf.RoundToInt((waveMin + waveMax) * 50f);
+
+        aidListener.ReceiveAlteration(new float[]
+        {
+            UnityEngine.Random.Range(targetMin, targetMax + 1),
+            waveHundredths / 100f,
+            UnityEngine.Random.Range(lifeMin, lifeMax + 1)
+        });
+    }
+
     /// <summary>Collects the four normalized skill and four normalized challenge metrics.</summary>
     public override void CollectObservations(VectorSensor sensor)
     {
@@ -59,8 +101,8 @@ public class AIDirectorAgent : Agent
         }
 
         //pedir pra ele explicar isso aqui 
-        //Vector sensor é o que o ML Agent ve de input nele
-        //Acabei de perceber que o que ele ve nao necessariamente precisa fazer parte da função de recompensa mas acho que ja to fazendo isso
+        //Vector sensor ï¿½ o que o ML Agent ve de input nele
+        //Acabei de perceber que o que ele ve nao necessariamente precisa fazer parte da funï¿½ï¿½o de recompensa mas acho que ja to fazendo isso
         sensor.AddObservation(Normalize(skill[0]));
         sensor.AddObservation(Normalize(skill[1] / 100f));
         sensor.AddObservation(Normalize(skill[2] / 10f));
@@ -86,34 +128,49 @@ public class AIDirectorAgent : Agent
             SetReward(0f);
         }
 
-        if (aidListener == null || actions.DiscreteActions.Length < 3)
+        if (aidListener == null || actions.ContinuousActions.Length < 3)
         {
             return;
         }
-        //Revisar como ele esta agindo na resposta aqui
 
-        int difficultyAction = Mathf.Clamp(actions.DiscreteActions[0], 0, 2);
-        int waveIntervalAction = Mathf.Clamp(actions.DiscreteActions[1], 0, 2);
-        int enemyHealthAction = Mathf.Clamp(actions.DiscreteActions[2], 0, 2);
+        float targetDifficultyPercentage = NormalizeAction(actions.ContinuousActions[0]);
+        float timeBetweenWavesPercentage = NormalizeAction(actions.ContinuousActions[1]);
+        float enemyHealthPercentage = NormalizeAction(actions.ContinuousActions[2]);
 
         float[] alterations =
         {
-            difficultyAction - 1,
-            (waveIntervalAction - 1) * 5f,
-            enemyHealthAction - 1
+            Mathf.FloorToInt(Mathf.Lerp(minTargetDifficulty, maxTargetDifficulty, targetDifficultyPercentage)),
+            Mathf.Round(Mathf.Lerp(minTimeBetweenWaves, maxTimeBetweenWaves, timeBetweenWavesPercentage) * 100f) / 100f, // Round the wave interval to two decimal places (.00 precision).
+            Mathf.FloorToInt(Mathf.Lerp(minRuntimeEnemyLife, maxRuntimeEnemyLife, enemyHealthPercentage))
         };
 
         aidListener.ReceiveAlteration(alterations);
     }
 
-    /// <summary>Uses neutral actions when running without a trainer or trained model.</summary>
+    /// <summary>Chooses the midpoint of each configured range when running without a trainer or model.</summary>
     public override void Heuristic(in ActionBuffers actionsOut)
     {
-        var discreteActions = actionsOut.DiscreteActions;
-        for (int actionIndex = 0; actionIndex < discreteActions.Length; actionIndex++)
+        /*
+         //OLD Code, can interfear with other executions, better to let it be commented
+        
+        
+        var continuousActions = actionsOut.ContinuousActions;
+        for (int actionIndex = 0; actionIndex < continuousActions.Length; actionIndex++)
         {
-            discreteActions[actionIndex] = 1;
+            continuousActions[actionIndex] = 0f;
         }
+         */
+
+    }
+
+    private static float NormalizeAction(float action)
+    {
+        if (float.IsNaN(action) || float.IsInfinity(action))
+        {
+            return 0f;
+        }
+
+        return Mathf.Clamp01((action + 1f) * 0.5f);
     }
 
     private void RequestDirectorDecision()

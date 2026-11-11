@@ -147,6 +147,11 @@ public class GameManager : MonoBehaviour, ILogable
             spawnManager.PrepareForEpisodeReset(preserveRunProgress: botWon, resetEnemyDataToBase: instancePlayer is BotController && !botWon);
         }
 
+        if (!botWon)
+        {
+            FindObjectOfType<AIDirectorAgent>()?.RandomizeInitialValues();
+        }
+
         if (instancePlayer != null)
         {
             instancePlayer.ResetForEpisode(playerSpawnPosition);

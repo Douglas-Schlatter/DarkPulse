@@ -68,6 +68,7 @@ public class SpawnManager : MonoBehaviour, ILogable
             }
         }
 
+        FindObjectOfType<AIDirectorAgent>()?.RandomizeInitialValues();
         SpawnWave();
         //StartCoroutine(spawnWithDelay());
     }
@@ -213,18 +214,17 @@ public class SpawnManager : MonoBehaviour, ILogable
         spawnLocations.Add(targetSP);
     }
 
-    //revisar esse clamp
-    public void UpdateTargetDifficulty(int targetDelta)
+    public void SetTargetDifficulty(int targetDifficulty)
     {
-        targetDifficulty = Mathf.Clamp(targetDifficulty + targetDelta, 0, 50);
+        this.targetDifficulty = Mathf.Max(0, targetDifficulty);
     }
 
-    public void UpdateWaveInterval(float targetDelta)
+    public void SetWaveInterval(float waveInterval)
     {
-        timeBetweenWaves = Mathf.Clamp(timeBetweenWaves + targetDelta, 5f, 120f);
+        timeBetweenWaves = Mathf.Max(0f, Mathf.Round(waveInterval * 100f) / 100f);
     }
 
-    public void UpdateEnemyHealth(int targetDelta)
+    public void SetEnemyHealth(int enemyHealth)
     {
         if (runtimeEnemyData == null)
         {
@@ -232,7 +232,7 @@ public class SpawnManager : MonoBehaviour, ILogable
             return;
         }
 
-        runtimeEnemyData.life = Mathf.Clamp(runtimeEnemyData.life + targetDelta, 1, 20);
+        runtimeEnemyData.life = Mathf.Max(1, enemyHealth);
     }
 
 

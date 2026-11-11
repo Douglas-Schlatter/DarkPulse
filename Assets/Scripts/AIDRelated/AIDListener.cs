@@ -30,7 +30,7 @@ public class AIDListener : MonoBehaviour
         response((float[])gameInstanceLogger.skill.Clone(), (float[])gameInstanceLogger.challenge.Clone());
     }
 
-    /// <summary>Applies [target difficulty, wave interval, enemy health] deltas.</summary>
+    /// <summary>Applies [target difficulty, wave interval, enemy health] values.</summary>
     public void ReceiveAlteration(float[] alterations)
     {
         if (alterations == null || alterations.Length != 3)
@@ -53,15 +53,9 @@ public class AIDListener : MonoBehaviour
             return;
         }
 
-        if (alterations[0] % 1f != 0f || alterations[2] % 1f != 0f) // maybe remove this for now
-        {
-            Debug.LogWarning("Target difficulty and enemy health alterations must be whole numbers.", this);
-            return;
-        }
-
-        spawnManager.UpdateTargetDifficulty((int)alterations[0]);
-        spawnManager.UpdateWaveInterval(alterations[1]);
-        spawnManager.UpdateEnemyHealth((int)alterations[2]);
+        spawnManager.SetTargetDifficulty((int)alterations[0]);
+        spawnManager.SetWaveInterval(alterations[1]);
+        spawnManager.SetEnemyHealth((int)alterations[2]);
     }
 
 }
