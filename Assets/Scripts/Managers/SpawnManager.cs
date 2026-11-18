@@ -235,6 +235,10 @@ public class SpawnManager : MonoBehaviour, ILogable
         runtimeEnemyData.life = Mathf.Max(1, enemyHealth);
     }
 
+    public int CurrentEnemyLife => runtimeEnemyData != null ? runtimeEnemyData.life : 0;
+    public int TargetDifficulty => targetDifficulty;
+    public float WaveInterval => timeBetweenWaves;
+
 
 }
 

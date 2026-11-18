@@ -5,6 +5,16 @@ public class SpeedSimulation : MonoBehaviour
     [SerializeField, Min(1f)] private float speedMultiplier = 4f;
 
     private bool isSpeedIncreased;
+    public bool speedOnStart;
+
+    protected void Start()
+    {
+        if (speedOnStart)
+        {
+            isSpeedIncreased = true;
+            SpeedAdjust();
+        }
+    }
 
     private void Update()
     {
@@ -15,6 +25,11 @@ public class SpeedSimulation : MonoBehaviour
 
         isSpeedIncreased = !isSpeedIncreased;
 
+        SpeedAdjust();
+    }
+
+    protected void SpeedAdjust()
+    {
         if (isSpeedIncreased)
         {
             Time.timeScale = Mathf.Max(1f, speedMultiplier);
@@ -23,6 +38,7 @@ public class SpeedSimulation : MonoBehaviour
         {
             Time.timeScale = 1f;
         }
+        Debug.Log("CurrentSpeed: " + Time.timeScale);
     }
 
     private void OnDisable()

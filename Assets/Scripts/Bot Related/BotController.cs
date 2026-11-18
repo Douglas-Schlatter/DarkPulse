@@ -83,6 +83,11 @@ public class BotController : PlayerController, ILogable
             throw;
         }
 
+        if (gameManager.DeployTestMode)
+        {
+            SetExperienceForNewRun(gameManager.TargetTestDeploy);
+        }
+
         //UpdateTarget();
         BotConfiguration();
         botShooter.OnReadyToShoot += ReadyToShoot;
@@ -266,6 +271,20 @@ public class BotController : PlayerController, ILogable
         }
 
     }
+
+    /// <summary>Sets a fixed experience profile for every run in a deploy test.</summary>
+    public void SetExperienceForNewRun(BotData.BotExperience experience)
+    {
+        if (botData == null) botData = pData as BotData;
+        if (botData == null)
+        {
+            Debug.LogWarning("Cannot set bot experience because BotData is missing.", this);
+            return;
+        }
+        currentBotExp = experience;
+    }
+
+    public BotState CurrentBotState => currentBotState;
 
     public void LogEpisodeExperience()
     {

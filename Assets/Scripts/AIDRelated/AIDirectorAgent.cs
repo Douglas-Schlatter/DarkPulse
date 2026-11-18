@@ -221,6 +221,26 @@ public class AIDirectorAgent : Agent
         return skill != null && skill.Length >= 4 && challenge != null && challenge.Length >= 4;
     }
 
+    /// <summary>Provides the telemetry vectors and weighted scores currently used by the reward calculation.</summary>
+    public bool TryGetTelemetryAndScores(
+        out float[] skill,
+        out float[] challenge,
+        out float skillScore,
+        out float challengeScore)
+    {
+        skillScore = 0f;
+        challengeScore = 0f;
+
+        if (!TryGetTelemetry(out skill, out challenge))
+        {
+            return false;
+        }
+
+        skillScore = CalculateSkill(skill);
+        challengeScore = CalculateChallenge(challenge);
+        return true;
+    }
+
     private float CalculateSkill(float[] skill)
     {
         //TODO checar se ele esta de fato calculando isso certo

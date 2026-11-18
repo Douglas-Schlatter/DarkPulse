@@ -334,7 +334,7 @@ MonoBehaviour:
     VectorActionDescriptions: []
     VectorActionSpaceType: 1
     hasUpgradedBrainParametersWithActionSpec: 1
-  m_Model: {fileID: 0}
+  m_Model: {fileID: 5022602860645237092, guid: 377a79aef6b994d41bf28ce464dba6bd, type: 3}
   m_InferenceDevice: 0
   m_BehaviorType: 0
   m_BehaviorName: AI Director
@@ -1357,6 +1357,10 @@ MonoBehaviour:
   playerRelicHolder: {fileID: 3534225677780936958}
   playerFollowRelic: {fileID: 6015227362175610128}
   TimeSinceStartOfRun: 0
+  DeployTestMode: 1
+  NumberOfTests: 100
+  TargetTestDeploy: 2
+  SimulationID: 0
 --- !u!4 &250724602
 Transform:
   m_ObjectHideFlags: 0
@@ -2570,6 +2574,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameInstanceLogger
   log: 1
+  logType: 1
   sampleIntervalMilliseconds: 100
   skill:
   - 0
@@ -4585,6 +4590,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpeedSimulation
   speedMultiplier: 2
+  speedOnStart: 1
 --- !u!114 &1710918097
 MonoBehaviour:
   m_ObjectHideFlags: 0

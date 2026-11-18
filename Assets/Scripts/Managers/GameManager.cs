@@ -25,8 +25,20 @@ public class GameManager : MonoBehaviour, ILogable
 
     //Time Related
     public double TimeSinceStartOfRun = 0d;
+    [Header("Deploy Test")]
+    public bool DeployTestMode = false;
+    [Min(1)] public int NumberOfTests = 100;
+    public BotData.BotExperience TargetTestDeploy = BotData.BotExperience.Rookie;
+    public int SimulationID = 0;
+
     private Vector3 playerSpawnPosition;
     private bool resetInProgress;
+    private double simulationTime;
+    private bool deployTestFinished;
+    private bool startNextDeploySimulation;
+
+    public double DeploySimulationTime => simulationTime;
+    public bool IsDeployTestResetting => resetInProgress;
 
     protected void Awake()
     {
@@ -40,6 +52,12 @@ public class GameManager : MonoBehaviour, ILogable
         targetRelic = mapGenerator.GetCurrentRelic();
         //SpawnRandomRelic();
         SetRelic();
+
+        if (DeployTestMode)
+        {
+            SimulationID = 0;
+            FindObjectOfType<GameInstanceLogger>()?.BeginDeploySimulation(SimulationID);
+        }
 
         if (instancePlayer is BotController botInstance)
         {
@@ -59,7 +77,12 @@ public class GameManager : MonoBehaviour, ILogable
     // Update is called once per frame
     void Update()
     {
-        
+        if (!DeployTestMode || deployTestFinished) return;
+
+        if (!resetInProgress)
+        {
+            simulationTime += Time.deltaTime;
+        }
     }
 
     private void FixedUpdate()
@@ -91,6 +114,18 @@ public class GameManager : MonoBehaviour, ILogable
 
         Debug.Log("PlayerBot lost the run.", instancePlayer);
         Debug.Log("Perdeu Jogo");
+        if (DeployTestMode && !deployTestFinished)
+        {
+            FindObjectOfType<GameInstanceLogger>()?.RecordDeployDeath(SimulationID);
+            SimulationID++;
+            if (SimulationID >= Mathf.Max(1, NumberOfTests))
+            {
+                FinishDeployLog();
+                return;
+            }
+            simulationTime = 0d;
+            startNextDeploySimulation = true;
+        }
         BotShooterController botShooter = instancePlayer.GetComponent<BotShooterController>();
         if (botShooter != null)
         {
@@ -107,7 +142,8 @@ public class GameManager : MonoBehaviour, ILogable
         ResetPlayerData();
         if (instancePlayer is BotController botPlayer)
         {
-            botPlayer.SelectExperienceForNewRun();
+            if (DeployTestMode) botPlayer.SetExperienceForNewRun(TargetTestDeploy);
+            else botPlayer.SelectExperienceForNewRun();
         }
 
         TimeSinceStartOfRun = 0d;
@@ -210,7 +246,14 @@ public class GameManager : MonoBehaviour, ILogable
             {
                 botController.LogEpisodeExperience();
             }
+            if (DeployTestMode) botController.SetExperienceForNewRun(TargetTestDeploy);
             botController.SetEpisodeResetting(false);
+        }
+
+        if (DeployTestMode && !deployTestFinished && startNextDeploySimulation)
+        {
+            FindObjectOfType<GameInstanceLogger>()?.BeginDeploySimulation(SimulationID);
+            startNextDeploySimulation = false;
         }
 
         resetInProgress = false;
@@ -354,6 +397,12 @@ public class GameManager : MonoBehaviour, ILogable
     protected void OnApplicationQuit()
     {
         FindObjectOfType<GameInstance>()?.FinishSimulation();
+    }
+
+    private void FinishDeployLog()
+    {
+        deployTestFinished = true;
+        FindObjectOfType<GameInstanceLogger>()?.FinishDeployLog();
     }
 }
 
