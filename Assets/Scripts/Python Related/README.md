@@ -91,7 +91,7 @@ In the Unity Editor, open the `BotTraining` scene. Then start the trainer from
 PowerShell:
 
 ```powershell
-& ".\.venv-gpu\Scripts\python.exe" .\run_mlagents_directml.py .\aidirector-gpu.yaml --run-id=aidirectml-test-01
+& ".\.venv-gpu\Scripts\python.exe" .\RunMLAgents.py .\aidirector-gpu.yaml --run-id=aidirectml-test-01
 ```
 
 The console should print both:
