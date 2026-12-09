@@ -1,131 +1,41 @@
 ```mermaid
-flowchart TD
-
-  classDef comp fill:#FFE86D,stroke:#A28E26,color:#574900
-
-  classDef event fill:#B8ACFB,stroke:#8A7BE0,color:#231266
-
-  classDef data fill:#DDDDD8,stroke:#8A8A7E,color:#434339
-
-
-
-  SM["Simulation Manager"]:::comp
-
-  TM["Telemetry Manager"]:::comp
-
-  GI1["Game Instance"]:::comp
-
-  GIL["GameInstanceLogger<br/>GetLogableClasses() at start<br/>Logs to Asset/Logs/date-Time.csv every x ms<br/>Saves CSV on EndSimulation"]:::comp
-
-  IL["Interface ILoggable<br/>GetLoggableVariables()"]:::data
-
-  GM["Game Manager : ILoggable"]:::comp
-
-  EA(["Event Activate"]):::event
-
-  EC(["Event Communication"]):::event
-
-  MAP(("Map")):::comp
-
-  MB(("Map Bounderies")):::comp
-
-  NM(("NavMesh")):::comp
-
-  PB(("Player Bot")):::comp
-
-  BC["BotController : ILoggable"]:::comp
-
-  SOH["SO.BotHighSkill"]:::data
-
-  SOM["SO.BotMediumSkill"]:::data
-
-  SOL["SO.BotLowSkill"]:::data
-
-
-
-  subgraph AIZone["AI Director"]
-
-      AID["AID : ILoggable<br/>- Heuristicas"]:::comp
-
-      ML["ML Agent"]:::data
-
-      BH["Behaviour"]:::data
-
-      PY["Python"]:::data
-
-  end
-
-
-
-  CMD(["Comanda Inimigos / Loot"]):::event
-
-  AL["AIDListener : ILoggable<br/>GetVariables() returns skill and challenge vectors<br/>receiveAlterations() applies alterations<br/>Inc/Dec TargetDifficulty, WaveInterval, EnemyHealth"]:::comp
-
-  ALT["Alterations Array<br/>(deltaTargetDificulty, deltaWaveInterval, deltaEnemyHealth)<br/>Example: 1, 0, -1 will increase target dificulty by one, dont change wave interval, and decrease Enemyhealth by one"]:::data
-
-  SPM["Spawn Manager : ILoggable"]:::comp
-
-  INST(["Instancia"]):::event
-
-  EN(("Inimigos")):::comp
-
-  LO(("Loot")):::comp
-
-  ECT["EnemyController"]:::comp
-
-
-
-  SM --> TM
-
-  SM --> GI1
-
-  GIL --> GI1
-
-  IL -.->|implemented by loggable classes| GIL
-
-  GI1 --> GM
-
-  GM --> EA
-
-  EA --> AID
-
-  EC --> GM
-
-  EC --> PB
-
-  GM --> MAP
-
-  MAP --> MB
-
-  MAP --> NM
-
-  PB --> BC
-
-  SOH --> BC
-
-  SOM --> BC
-
-  SOL --> BC
-
-  PY --> BH
-
-  BH --> ML
-
-  ML --> AID
-
-  AID --> CMD
-
-  CMD --> AL
-
-  ALT -.-> AL
-
-  AL --> SPM
-
-  SPM --> INST
-
-  INST --> EN
-
-  INST --> LO
-
-  EN --> ECT
+classDiagram
+  direction LR
+
+  classDef uml fill:#FFFFFF,stroke:#30343B,stroke-width:1.5px,color:#111111
+  classDef data fill:#E8E0FF,stroke:#8D79C9,stroke-width:1.5px,color:#22154B
+  classDef ai fill:#FFFFFF,stroke:#34B978,stroke-width:3px,color:#111111
+  classDef python fill:#FFFFFF,stroke:#4A86E8,stroke-width:3px,color:#111111
+
+  class SM["SimulationManager: ILogable, MonoBehaviour"]:::uml
+  class GI["GameInstance: ILogable, MonoBehaviour"]:::uml
+  class GIL["GameInstanceLogger: MonoBehaviour"]:::uml
+  class GM["GameManager: ILogable, MonoBehaviour"]:::uml
+
+  class BC["PlayerBotController: ILogable, PlayerController"]:::uml
+  class BD["PlayerBotData: PlayerData"]:::data
+
+  class MAP["MapGenerator: MonoBehaviour"]:::uml
+  class AL["AIDListener: MonoBehaviour"]:::uml
+  class SPM["SpawnManager: ILogable, MonoBehaviour"]:::uml
+  class EN["EnemyController: MonoBehaviour"]:::uml
+
+  namespace ArtificialIntelligenceDirector["Artificial Intelligence Director"] {
+    class AID["AIDirectorAgent: Agent"]:::ai
+    namespace PythonContext["Python Context"] {
+      class PY["RunMLAgents.py"]:::python
+    }
+  }
+
+  SM "1:1" --> GI
+  GIL "1:1" --> GI
+  GI "1:1" --> GM
+  GM "1:1" --> BC
+  GM "1:1" --> MAP
+  GM "1:1" --> AID
+  BC "0..1" --> BD
+  AID "1:1" <--> AL : Observation Vector / Action Vector
+  AID "1:1" <--> PY : ML-Agents API
+  AL "1:1" --> SPM
+  SPM "0..*" -->EN
 ```
