@@ -313,7 +313,7 @@ public class BotController : PlayerController, ILogable
         {
             var closestEnemy = enemyCounter.GetClosestEnemy();
             distanceToClosestEnemy = closestEnemy.distance;
-            fightStateValue = ((Math.Min(currentEnemyCount / (pData as BotData).maxValueEnemyCount, 1) + (1 / (closestEnemy.distance + 1))) / 3);
+            fightStateValue = ((2 * Math.Min(currentEnemyCount / (pData as BotData).maxValueEnemyCount, 1) + (1 / (closestEnemy.distance + 1))) / 3);
         }
         else
         {

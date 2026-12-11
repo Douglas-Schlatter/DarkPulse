@@ -12,8 +12,8 @@ classDiagram
   class GIL["GameInstanceLogger: MonoBehaviour"]:::uml
   class GM["GameManager: ILogable, MonoBehaviour"]:::uml
 
-  class BC["PlayerBotController: ILogable, PlayerController"]:::uml
-  class BD["PlayerBotData: PlayerData"]:::data
+  class BC["BotController: ILogable, PlayerController"]:::uml
+  class BD["BotData: PlayerData"]:::data
 
   class MAP["MapGenerator: MonoBehaviour"]:::uml
   class AL["AIDListener: MonoBehaviour"]:::uml
