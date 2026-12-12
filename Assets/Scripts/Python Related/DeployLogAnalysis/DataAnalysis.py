@@ -4,6 +4,8 @@ Run this file directly after setting FileSource to a CSV/TSV deployment log.
 Graphs are written beside the source file, in a folder named after that file.
 """
 
+from __future__ import annotations
+
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -11,9 +13,9 @@ import pandas as pd
 
 
 # Path may be absolute or relative to the Unity project root.
-#FileSource = "Assets/Logs/DeployTests/Advanced-N100-2026-11-18_01-03-12-177.csv" # Advanced
+FileSource = "Assets/Logs/DeployTests/Advanced-N100-2026-11-18_01-03-12-177.csv" # Advanced
 #FileSource = "Assets/Logs/DeployTests/Intermiediary-N100-2026-11-17_23-32-47-748.csv" 
-FileSource = "Assets/Logs/DeployTests/Rookie-N100-2026-11-17_21-12-34-377.csv" 
+#FileSource = "Assets/Logs/DeployTests/Rookie-N100-2026-11-17_21-12-34-377.csv"
 
 
 STATE_COLORS = {"Search": "blue", "Fight": "red", "Flight": "gold"}
@@ -23,6 +25,9 @@ AID_COLORS = {
     "CurrentEnemyLife": "red",
 }
 STATE_ORDER = ("Search", "Fight", "Flight")
+OUTLIER_COLUMNS = ("TargetDificulty", "WaveInterval", "CurrentEnemyLife", "Skill", "Challenge")
+DELAY_SECONDS = (1.0, 2.5, 5.0, 10.0)
+CORRELATION_DELAYS = (0.0,) + DELAY_SECONDS
 
 
 def project_root() -> Path:
@@ -65,7 +70,21 @@ def load_data(source: Path) -> pd.DataFrame:
     data["Timestamp"] = data.groupby("SimulationID", sort=False).cumcount() + 1
     for column in ("SimulationTime", "TargetDificulty", "WaveInterval", "CurrentEnemyLife", "Skill", "Challenge"):
         data[column] = pd.to_numeric(data[column], errors="coerce")
+    data = remove_outliers(data, OUTLIER_COLUMNS)
     return data
+
+
+def remove_outliers(data: pd.DataFrame, columns: tuple[str, ...]) -> pd.DataFrame:
+    """Replace measurements beyond three standard deviations with missing values."""
+    cleaned = data.copy()
+    for column in columns:
+        values = cleaned[column]
+        mean = values.mean()
+        standard_deviation = values.std()
+        if pd.notna(standard_deviation) and standard_deviation > 0:
+            outlier_mask = (values - mean).abs() > 3 * standard_deviation
+            cleaned.loc[outlier_mask, column] = pd.NA
+    return cleaned
 
 
 def output_directory(source: Path) -> Path:
@@ -106,6 +125,7 @@ def plot_skill_vs_challenge(data: pd.DataFrame, destination: Path, prefix: str) 
 
 
 def plot_aid_variable_averages(data: pd.DataFrame, destination: Path, prefix: str) -> None:
+    y_limits = {"TargetDificulty": (0, 35), "WaveInterval": (0, 90), "CurrentEnemyLife": (0, 10)}
     for variable, color in AID_COLORS.items():
         summary = data.groupby("Timestamp")[variable].agg(["mean", "std"])
         mean = summary["mean"]
@@ -115,12 +135,148 @@ def plot_aid_variable_averages(data: pd.DataFrame, destination: Path, prefix: st
         ax.fill_between(summary.index, mean - std, mean + std, color=color, alpha=0.22,
                         label="Standard deviation")
         ax.set(title=f"{prefix} {variable} X Time", xlabel="Timestamp (row within simulation)", ylabel=variable)
+        ax.set_ylim(*y_limits[variable])
         ax.legend()
         ax.grid(alpha=0.25)
         save_figure(fig, destination, f"{variable}_X_Time.png")
 
 
+def plot_absolute_skill_challenge_difference(data: pd.DataFrame, destination: Path, prefix: str) -> None:
+    differences = data.assign(AbsoluteDifference=(data["Skill"] - data["Challenge"]).abs())
+    summary = differences.groupby("Timestamp")["AbsoluteDifference"].agg(["mean", "std"])
+    standard_deviation = summary["std"].fillna(0)
+
+    fig, ax = plt.subplots(figsize=(11, 6))
+    ax.plot(summary.index, summary["mean"], color="purple", label="Average absolute difference")
+    ax.fill_between(summary.index, summary["mean"] - standard_deviation,
+                    summary["mean"] + standard_deviation, color="plum", alpha=0.4,
+                    label="Standard deviation")
+    ax.set(title=f"{prefix} Absolute Skill and Challenge Difference X Time",
+           xlabel="Timestamp (row within simulation)", ylabel="Absolute difference")
+    ax.legend()
+    ax.grid(alpha=0.25)
+    save_figure(fig, destination, "Absolute_Skill_Challenge_Difference_X_Time.png")
+
+
+def plot_delayed_skill_challenge_difference(data: pd.DataFrame, destination: Path, prefix: str) -> None:
+    """Compare Skill with Challenge at the requested future time offsets."""
+    differences_by_delay = delayed_absolute_differences(data)
+    summary = pd.DataFrame({
+        "mean": {delay: values.mean() for delay, values in differences_by_delay.items()},
+        "std": {delay: values.std() for delay, values in differences_by_delay.items()},
+    })
+    standard_deviation = summary["std"].fillna(0)
+
+    fig, ax = plt.subplots(figsize=(11, 6))
+    ax.plot(summary.index, summary["mean"], color="darkorange", marker="o",
+            label="Average absolute difference")
+    ax.fill_between(summary.index, summary["mean"] - standard_deviation,
+                    summary["mean"] + standard_deviation, color="moccasin", alpha=0.5,
+                    label="Standard deviation")
+    ax.set(title=f"{prefix} Delayed Absolute Skill and Challenge Difference",
+           xlabel="Challenge delay (seconds)", ylabel="Absolute difference")
+    ax.set_xticks(DELAY_SECONDS)
+    ax.legend()
+    ax.grid(alpha=0.25)
+    save_figure(fig, destination, "Delayed_Absolute_Skill_Challenge_Difference.png")
+
+
+def delayed_absolute_differences(data: pd.DataFrame) -> dict[float, pd.Series]:
+    """Calculate absolute differences at each requested future time offset."""
+    return {
+        delay: (pairs["Skill"] - pairs["Challenge"]).abs()
+        for delay, pairs in delayed_skill_challenge_pairs(data, DELAY_SECONDS).items()
+    }
+
+
+def delayed_skill_challenge_pairs(
+    data: pd.DataFrame,
+    delays: tuple[float, ...],
+) -> dict[float, pd.DataFrame]:
+    """Pair each Skill sample with Challenge at the same or a later time."""
+    pairs_by_delay = {
+        delay: []
+        for delay in delays
+    }
+    if 0.0 in pairs_by_delay:
+        pairs_by_delay[0.0] = [data[["Skill", "Challenge"]].dropna()]
+
+    for _, simulation in data.groupby("SimulationID", sort=False):
+        skill_samples = (simulation[["SimulationTime", "Skill"]]
+                         .dropna()
+                         .sort_values("SimulationTime")
+                         .drop_duplicates("SimulationTime"))
+        challenge_samples = (simulation[["SimulationTime", "Challenge"]]
+                             .dropna()
+                             .sort_values("SimulationTime")
+                             .drop_duplicates("SimulationTime"))
+        if len(skill_samples) == 0 or len(challenge_samples) < 2:
+            continue
+
+        skill_times = skill_samples["SimulationTime"].to_numpy()
+        skill_values = skill_samples["Skill"].to_numpy()
+        challenge_times = challenge_samples["SimulationTime"].to_numpy()
+        challenge_curve = pd.Series(challenge_samples["Challenge"].to_numpy(), index=challenge_times)
+        for delay in delays:
+            if delay == 0.0:
+                continue
+            target_times = skill_times + delay
+            in_range = ((target_times >= challenge_times[0])
+                        & (target_times <= challenge_times[-1]))
+            if not in_range.any():
+                continue
+            target_times = target_times[in_range]
+            interpolation_index = challenge_curve.index.union(pd.Index(target_times)).sort_values()
+            interpolated_challenge = (challenge_curve.reindex(interpolation_index)
+                                      .interpolate(method="index")
+                                      .reindex(target_times)
+                                      .to_numpy())
+            pairs_by_delay[delay].append(pd.DataFrame({
+                "Skill": skill_values[in_range],
+                "Challenge": interpolated_challenge,
+            }))
+
+    return {
+        delay: pd.concat(pairs, ignore_index=True) if pairs else pd.DataFrame(columns=("Skill", "Challenge"))
+        for delay, pairs in pairs_by_delay.items()
+    }
+
+
+def calculate_skill_challenge_results(data: pd.DataFrame) -> pd.DataFrame:
+    """Calculate correlations and absolute-difference statistics for raw curves."""
+    rows = []
+    paired_by_delay = delayed_skill_challenge_pairs(data, CORRELATION_DELAYS)
+    for delay, paired_values in paired_by_delay.items():
+        if len(paired_values) < 2:
+            continue
+        skill = paired_values["Skill"]
+        challenge = paired_values["Challenge"]
+        rows.append({"Metric": "PearsonCorrelation", "DelaySeconds": delay, "Value": skill.corr(challenge)})
+        rows.append({"Metric": "SpearmanCorrelation", "DelaySeconds": delay,
+                     "Value": skill.rank().corr(challenge.rank())})
+
+    paired_values = data[["Skill", "Challenge"]].dropna()
+    absolute_differences = (paired_values["Skill"] - paired_values["Challenge"]).abs()
+    rows.append({"Metric": "AbsoluteDifferenceMean", "DelaySeconds": 0,
+                 "Value": absolute_differences.mean()})
+    rows.append({"Metric": "AbsoluteDifferenceStandardDeviation", "DelaySeconds": 0,
+                 "Value": absolute_differences.std()})
+
+    for delay, differences in delayed_absolute_differences(data).items():
+        rows.append({"Metric": "DelayedAbsoluteDifferenceMean", "DelaySeconds": delay,
+                     "Value": differences.mean()})
+        rows.append({"Metric": "DelayedAbsoluteDifferenceStandardDeviation", "DelaySeconds": delay,
+                     "Value": differences.std()})
+    return pd.DataFrame(rows, columns=("Metric", "DelaySeconds", "Value"))
+
+
+def save_skill_challenge_results(data: pd.DataFrame, destination: Path, prefix: str) -> None:
+    results = calculate_skill_challenge_results(data)
+    results.to_csv(destination / f"{prefix}_results.csv", index=False)
+
+
 def plot_absolute_aid_variables(data: pd.DataFrame, destination: Path, prefix: str) -> None:
+    y_limits = {"TargetDificulty": (0, 35), "WaveInterval": (0, 90), "CurrentEnemyLife": (0, 10)}
     for variable, color in AID_COLORS.items():
         fig, ax = plt.subplots(figsize=(11, 6))
         for simulation_id, simulation in data.groupby("SimulationID", sort=False):
@@ -128,6 +284,7 @@ def plot_absolute_aid_variables(data: pd.DataFrame, destination: Path, prefix: s
                     label=f"Simulation {simulation_id}")
         ax.set(title=f"{prefix} Absolute {variable} X Time",
                xlabel="Timestamp (row within simulation)", ylabel=variable)
+        ax.set_ylim(*y_limits[variable])
         ax.grid(alpha=0.25)
         if data["SimulationID"].nunique() <= 15:
             ax.legend(fontsize="small")
@@ -177,6 +334,9 @@ def main() -> None:
 
     plot_skill_vs_challenge(data, destination, prefix)
     plot_aid_variable_averages(data, destination, prefix)
+    save_skill_challenge_results(data, destination, prefix)
+    plot_absolute_skill_challenge_difference(data, destination, prefix)
+    plot_delayed_skill_challenge_difference(data, destination, prefix)
     plot_absolute_aid_variables(data, destination, prefix)
     plot_absolute_simulation_time(data, destination, prefix)
     plot_playerbot_state_percentages(data, destination, prefix)
